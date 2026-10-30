@@ -234,7 +234,7 @@
 
 <div class="modal-bg" id="helpModal"><div class="modal">
   <h3>Como usar</h3>
-  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>categoria de cada mama é automática</b> pelos achados (vale a mais grave; recalcula ao inserir, remover ou mudar o lado). Clique numa categoria (ou edite a linha de classificação no texto) para fixá-la à mão: a mama fica <b>manual</b>, achados novos não a alteram e aparece “automática seria X” se divergir; <b>↺ automático</b> devolve ao automático. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas. Cada achado inserido tem seu seletor de lateralidade <b>D / E / Bil</b>: ao trocar, o achado muda de mama no laudo e a sugestão de categoria se recalcula (o lado do topo vale só para novos achados).</p>
+  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica; o <b>contorno do nódulo</b> se escolhe no seletor da própria linha), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Há um único botão <b>Nódulo</b> nos dois perfis: o contorno (SISCAN: regular / lobulado / irregular / espiculado; BI-RADS: forma e margem) se troca na linha do achado e a frase e a categoria se atualizam. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>categoria de cada mama é automática</b> pelos achados (vale a mais grave; recalcula ao inserir, remover ou mudar o lado). Clique numa categoria (ou edite a linha de classificação no texto) para fixá-la à mão: a mama fica <b>manual</b>, achados novos não a alteram e aparece “automática seria X” se divergir; <b>↺ automático</b> devolve ao automático. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas. Cada achado inserido tem seu seletor de lateralidade <b>D / E / Bil</b>: ao trocar, o achado muda de mama no laudo e a sugestão de categoria se recalcula (o lado do topo vale só para novos achados).</p>
   <table>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar laudo (texto limpo para o RIS)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>E</kbd> / <kbd>B</kbd></td><td>Lado direito / esquerdo / bilateral</td></tr>
@@ -387,7 +387,7 @@ function brRender(st){
 }
 function brSugItem(it){
   const b = BTN.birads[it.bid], f = it.f || {};
-  if (b.sug === 'nod'){ if (f.margem === 'espiculadas') return '4C'; if (f.forma === 'irregular' || f.margem === 'indistintas') return '4B'; if (f.densidade === 'contendo gordura') return '2'; return '0a'; }
+  if (b.sug === 'nod'){ if (f.margem === 'espiculadas') return f.forma === 'irregular' ? '5' : '4C'; if (f.forma === 'irregular' || f.margem === 'indistintas') return '4B'; if (f.densidade === 'contendo gordura') return '2'; return '0a'; }
   if (b.sug === 'calc'){ let c = {'amorfas': '4B', 'grosseiras heterogêneas': '4B', 'finas pleomórficas': '4B', 'finas lineares ou finas lineares ramificadas': '4C'}[f.morfologia] || '4B';
     if (/linear|segmentar/.test(f.distribuicao || '')) c = maxCat(c, '4C', HIER_BR); return c; }
   return b.sug || null;
@@ -600,7 +600,7 @@ function isOn(b, sd){
 }
 const FL = {tam: 'Tamanho (mm)', hora: 'Hora (1–12)', quad: 'Quadrante', prof: 'Profundidade', dist: 'Dist. mamilo (cm)', loc: 'Localização', contorno: 'Contorno', limite: 'Limite',
   fez_us: 'Fez US?', us: 'Resultado da US', forma_mc: 'Forma', distrib_mc: 'Distribuição', data: 'Data do exame anterior', queixa: 'Queixa', mudanca: 'Mudança', incidencias: 'Incidências',
-  forma: 'Forma', margem: 'Margem', densidade: 'Densidade', morfologia: 'Morfologia', distribuicao: 'Distribuição', distrib_ben: 'Distribuição', incid: 'Incidência',
+  forma: 'Forma', margem: 'Margem (contorno)', densidade: 'Densidade', morfologia: 'Morfologia', distribuicao: 'Distribuição', distrib_ben: 'Distribuição', incid: 'Incidência',
   alteracao_lf: 'Alteração', focal_difuso: 'Extensão', tipo_implante: 'Tipo', posicao_implante: 'Posição', padrao_gineco: 'Padrão', lado_cir: 'Lado', tipo_gord: 'Tipo', contexto_duct: 'Contexto', conduta_extra: 'Conduta', avaliacao: 'Avaliação adicional'};
 const NUM = ['tam', 'hora', 'dist'];
 function fieldHtml(it, k, sel){
@@ -721,7 +721,8 @@ function onField(e){
   if (n.dataset.cf){ if (fieldUndo !== n){ pushUndo(); fieldUndo = n; } st().cf[n.dataset.cf] = n.value; refresh(); return; }
   if (!n.dataset.u) return;
   const it = findItem(+n.dataset.u); if (!it) return;
-  if (fieldUndo !== n.dataset.u + n.dataset.k){ pushUndo(); fieldUndo = n.dataset.u + n.dataset.k; }
+  if (n.tagName === 'SELECT'){ pushUndo(); fieldUndo = null; } // seletor (contorno, margem…): cada troca é um passo de Desfazer
+  else if (fieldUndo !== n.dataset.u + n.dataset.k){ pushUndo(); fieldUndo = n.dataset.u + n.dataset.k; }
   if (prof === 'siscan') ['D', 'E'].forEach(x => st().sd[x].ach.forEach(a => { if (a.u === +n.dataset.u) a.f[n.dataset.k] = n.value; }));
   else it.f[n.dataset.k] = n.value;
   refresh();

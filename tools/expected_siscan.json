@@ -198,7 +198,13 @@
     ],
     [
      "btn",
-     "ac-nodi"
+     "ac-nod"
+    ],
+    [
+     "field",
+     "D",
+     "contorno",
+     "irregular"
     ],
     [
      "side",
@@ -219,7 +225,13 @@
     ],
     [
      "btn",
-     "ac-nodi"
+     "ac-nod"
+    ],
+    [
+     "field",
+     "E",
+     "contorno",
+     "irregular"
     ],
     [
      "side",

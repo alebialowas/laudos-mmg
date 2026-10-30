@@ -47,11 +47,9 @@ SC_GROUPS = [
         sb('ti-imp', 'Parênquima deslocado (implante)', 'tipo', 'Parênquima deslocado anteriormente pelo implante', PR),
         sb('ti-rec', 'Mama reconstruída', 'tipo', 'Mama reconstruída', PR)]},
     {'id': 'achados', 'nome': 'Achados (entram após “Tipo de mama”)', 'lado': True, 'botoes': [
-        sb('ac-nod', 'Nódulo', 'achado', 'nod', f={'contorno': 'regular'}),
-        sb('ac-nodi', 'Nódulo irregular', 'achado', 'nod', f={'contorno': 'irregular'}),
+        sb('ac-nod', 'Nódulo', 'achado', 'nod', f={'contorno': 'regular'}, nota='Contorno (regular, lobulado, irregular, espiculado) no seletor da linha do nódulo; categoria recalcula (regular/lobulado → 0, irregular/espiculado → 4).'),
         sb('ac-mc', 'Microcalcificações', 'achado', 'mc'),
         sb('ac-af', 'Assimetria focal', 'achado', 'af'),
-        sb('ac-ad', 'Assimetria difusa', 'achado', 'ad', PR), sb('ac-den', 'Área densa', 'achado', 'den', PR),
         sb('ac-dis', 'Distorção focal', 'achado', 'dis', PR), sb('ac-duc', 'Dilatação ductal isolada', 'achado', 'duc', PR)]},
     {'id': 'linf', 'nome': 'Linfonodos axilares', 'lado': True, 'botoes': [
         sb('li-n', 'Normais', 'linf', 'Normais'), sb('li-nv', 'Não visibilizados', 'linf', 'Não visibilizados'),
@@ -74,11 +72,9 @@ SC_GROUPS = [
      'nota': 'A frase de US em mamas densas entra/sai sozinha conforme o Tipo de mama.'},
 ]
 SC_ACH = {  # literal das máscaras (nod/mc/af) ou proposta no mesmo padrão
-    'nod': {'nome': 'Nódulo', 'tpl': L['nod_reg'], 'f': {'loc': 'QSL', 'tam': '10', 'contorno': 'regular', 'limite': 'parcialmente definido', 'fez_us': 'Não', 'us': 'Cisto'}, 'origem': MO},
+    'nod': {'nome': 'Nódulo', 'tpl': L['nod_reg'], 'f': {'contorno': 'regular', 'loc': 'QSL', 'tam': '10', 'limite': 'parcialmente definido', 'fez_us': 'Não', 'us': 'Cisto'}, 'origem': MO},
     'mc': {'nome': 'Microcalcificações', 'tpl': L['micro'], 'f': {'loc': 'QSL', 'forma_mc': 'arredondadas', 'distrib_mc': 'agrupadas'}, 'origem': MO},
     'af': {'nome': 'Assimetria focal', 'tpl': L['assim'], 'f': {'loc': 'QSL'}, 'origem': MO},
-    'ad': {'nome': 'Assimetria difusa', 'tpl': 'Assimetria difusa: Localização: {loc}', 'f': {'loc': 'QSL'}, 'origem': PR},
-    'den': {'nome': 'Área densa', 'tpl': 'Área densa: Localização: {loc}', 'f': {'loc': 'QSL'}, 'origem': PR},
     'dis': {'nome': 'Distorção focal', 'tpl': 'Distorção focal: Localização: {loc}', 'f': {'loc': 'QSL'}, 'origem': PR},
     'duc': {'nome': 'Dilatação ductal isolada', 'tpl': 'Dilatação ductal isolada na região retroareolar', 'f': {}, 'origem': PR},
 }
@@ -102,8 +98,8 @@ SC_VARIANTS = [
     ('Micro ESQ', R(('side', 'E'), ('btn', 'ac-mc'))),
     ('Assimetria DIR', R(('side', 'D'), ('btn', 'ac-af'))),
     ('Assimetria ESQ', R(('side', 'E'), ('btn', 'ac-af'))),
-    ('b4 siscan MD', R(('side', 'D'), ('btn', 'ac-nodi'), ('side', 'B'), ('btn', 'li-nv'))),
-    ('b4 siscan mEsq', R(('side', 'E'), ('btn', 'ac-nodi'), ('side', 'B'), ('btn', 'li-nv'))),
+    ('b4 siscan MD', R(('side', 'D'), ('btn', 'ac-nod'), ('field', 'D', 'contorno', 'irregular'), ('side', 'B'), ('btn', 'li-nv'))),
+    ('b4 siscan mEsq', R(('side', 'E'), ('btn', 'ac-nod'), ('field', 'E', 'contorno', 'irregular'), ('side', 'B'), ('btn', 'li-nv'))),
     ('SÓ DIREITA', R(('btn', 'ex-d'))),
     ('SÓ ESQUERDA', R(('btn', 'ex-e'))),
 ]
@@ -170,9 +166,7 @@ BR_GROUPS = [
     {'id': 'dens', 'nome': 'Densidade mamária (v2025)', 'lado': False, 'botoes': [
         bb(f'dens-{k.lower()}', k, 'dens', 'dens', k) for k in 'ABCD']},
     {'id': 'nod', 'nome': 'Nódulo (massa)', 'lado': True, 'botoes': [
-        bb('nod-livre', 'Nódulo (montar)', 'nod', 'rep', 'Nódulo {forma}, de margens {margem}, {densidade}, medindo {tam}, {loc}.', fields=['forma', 'margem', 'densidade'] + LOC, f={'forma': 'oval', 'margem': 'circunscritas', 'densidade': 'isodenso'}, sug='nod'),
-        bb('nod-circ', 'Oval circunscrito', 'nod', 'rep', 'Nódulo oval, de margens circunscritas, isodenso, medindo {tam}, {loc}.', fields=LOC, sug='0a'),
-        bb('nod-espic', 'Irregular espiculado', 'nod', 'rep', 'Nódulo irregular, de margens espiculadas, hiperdenso, medindo {tam}, {loc}.', fields=LOC, sug='5'),
+        bb('nod-livre', 'Nódulo', 'nod', 'rep', 'Nódulo {forma}, de margens {margem}, {densidade}, medindo {tam}, {loc}.', fields=['forma', 'margem', 'densidade'] + LOC, f={'forma': 'oval', 'margem': 'circunscritas', 'densidade': 'isodenso'}, sug='nod'),
         bb('nod-gord', 'Contendo gordura', 'nod', 'rep', 'Nódulo contendo gordura, de margens circunscritas, medindo {tam}, {loc}, de aspecto benigno ({tipo_gord}).', fields=['tam', 'hora', 'quad', 'tipo_gord'], sug='2'),
         bb('nod-calc', 'Calcificado (fibroadenoma)', 'nod', 'rep', 'Nódulo com calcificações grosseiras, {loc}, compatível com fibroadenoma involuído.', fields=['hora', 'quad'], sug='2'),
         bb('nod-dbt1', 'Visto só na DBT (1 incid.)', 'nod', 'rep', 'Nódulo {forma}, de margens {margem}, identificado apenas na incidência {incid} à tomossíntese, medindo {tam}, {loc}.', fields=['forma', 'margem', 'incid'] + LOC, f={'forma': 'oval', 'margem': 'circunscritas', 'incid': 'craniocaudal'}, sug='0a')]},
