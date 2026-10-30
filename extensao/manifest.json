@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Laudos → RIS",
+  "short_name": "Laudos RIS",
+  "version": "1.0.0",
+  "description": "Envia o texto do laudo do Laudos MMG direto para o campo do laudo no RIS (Mobilemed / OneLaudos) aberto em outra aba.",
+  "permissions": [
+    "scripting",
+    "tabs",
+    "storage",
+    "clipboardWrite",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://laudos-mmg-online.vercel.app/*",
+    "https://*.mobilemed.com.br/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://laudos-mmg-online.vercel.app/*"
+      ],
+      "js": [
+        "laudos.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.mobilemed.com.br/*"
+      ],
+      "js": [
+        "ris.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "enviar-laudo": {
+      "suggested_key": {
+        "default": "Alt+Shift+L"
+      },
+      "description": "Enviar o laudo do Laudos MMG ao RIS"
+    }
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "Laudos → RIS (clique para opções)"
+  }
+}
