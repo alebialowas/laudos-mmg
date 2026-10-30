@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>RIS falso (teste Laudos → RIS)</title>
+<style>body{font:14px system-ui;margin:16px} .box{border:1px solid #999;margin:8px 0;padding:6px} #ce,#rich{min-height:120px;width:600px} textarea{width:600px;height:140px} iframe{width:620px;height:180px;border:1px solid #999}</style>
+</head><body>
+<h3>RIS falso — campos de laudo para teste</h3>
+<input type="text" id="busca" placeholder="busca do paciente (input pequeno)">
+<div id="area"></div>
+<script>
+// ?only=ta|ce|ifr|rich|x|none|all (padrão all)
+const q = new URLSearchParams(location.search), only = q.get('only') || 'all', A = document.getElementById('area');
+const has = k => only === 'all' || only === k;
+if (has('ta')) A.insertAdjacentHTML('beforeend', '<p>(a) textarea</p><textarea id="ta">Cabeçalho do RIS\n</textarea>');
+if (has('ce')) A.insertAdjacentHTML('beforeend', '<p>(b) contenteditable</p><div class="box" id="ce" contenteditable="true"><p>Início do laudo</p></div>');
+if (has('ifr')){
+  A.insertAdjacentHTML('beforeend', '<p>(c) iframe com body contenteditable (estilo CKEditor 4)</p><iframe id="ifr"></iframe>');
+  const f = document.getElementById('ifr');
+  const write = () => { const d = f.contentDocument; d.open(); d.write('<!doctype html><html><head><style>body{font:14px serif;min-height:150px}</style></head><body contenteditable="true" class="cke_editable"><p>Texto do iframe</p></body></html>'); d.close(); };
+  write(); setTimeout(write, 300); // reescreve (document.open apaga ouvintes) como editores fazem
+}
+if (has('rich')){
+  // editor "rico" que trata colar (como CKEditor 5/ProseMirror): preventDefault + parágrafos
+  A.insertAdjacentHTML('beforeend', '<p>(d) editor rico com handler de paste</p><div class="box" id="rich" contenteditable="true"><p><br></p></div>');
+  const r = document.getElementById('rich'); window.__pastes = 0;
+  r.addEventListener('paste', e => { e.preventDefault(); window.__pastes++; const t = e.clipboardData.getData('text/plain');
+    r.innerHTML = (r.innerText.trim() ? r.innerHTML : '') + t.split('\n').map(l => '<p>' + (l ? l.replace(/&/g, '&amp;').replace(/</g, '&lt;') : '<br>') + '</p>').join(''); });
+}
+if (has('x')) A.insertAdjacentHTML('beforeend', '<p>(e) iframe de outra origem</p><iframe id="xf" src="http://127.0.0.2:' + location.port + '/extensao/teste/ris-interno.html"></iframe>');
+</script>
+</body></html>
