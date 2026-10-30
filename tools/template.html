@@ -148,6 +148,21 @@
   .chip.sug::after{content:" ★"; color:var(--alt); font-size:.7rem;}
   .chip.on.sug::after{color:#fff;}
   .chip.rasc{border-style:dashed;}
+  /* SISCAN: máscara única */
+  body.prof-siscan .layout{grid-template-columns:minmax(0,1fr) minmax(380px,44%);}
+  body.prof-siscan #sidebar, body.prof-siscan #sideGroup{display:none !important;}
+  @media (max-width:1250px){ body.prof-siscan .layout{grid-template-columns:1fr;} }
+  .mask-side{border-left:5px solid var(--accent);}
+  .mask-side.e{border-left-color:var(--alt);}
+  .mask-side .sec-h .tt{font-size:1rem;}
+  .mrow{display:grid; grid-template-columns:118px minmax(0,1fr); gap:8px; align-items:start; padding:6px 0; border-top:1px dashed var(--border);}
+  .mrow:first-child{border-top:none;}
+  .mrow > .lbl{font-size:.76rem; font-weight:700; color:var(--muted); padding-top:5px;}
+  .mrow .chip.add::before{content:"+ "; font-weight:800;}
+  .mrow .items{margin-top:7px;}
+  .mask-off{opacity:.7; font-size:.86rem; padding:10px 12px;}
+  .obsauto{font-size:.78rem; color:var(--muted);}
+  .obsauto b{color:var(--text);}
   .chip.cat{border-radius:8px; min-width:40px; text-align:center;}
   .catrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;}
   .catrow .lbl{min-width:104px; font-size:.78rem; font-weight:650;}
@@ -217,11 +232,11 @@
 
 <div class="modal-bg" id="helpModal"><div class="modal">
   <h3>Como usar</h3>
-  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) Escolha a <b>variante</b> de laudo à esquerda: ela substitui o texto inteiro. 3) Escolha o <b>lado</b> (D / E / Bil) e clique nos botões de achado. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>conclusão</b> é por mama: o botão com ★ é a categoria <b>sugerida</b> pelos achados. Ela só muda quando você clica nela ou em “Aplicar sugestão”. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas.</p>
+  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>conclusão</b> é por mama: o botão com ★ é a categoria <b>sugerida</b> pelos achados. Ela só muda quando você clica nela ou em “Aplicar sugestão”. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas.</p>
   <table>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar laudo (texto limpo para o RIS)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>E</kbd> / <kbd>B</kbd></td><td>Lado direito / esquerdo / bilateral</td></tr>
-    <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Variante de laudo (1 = primeira)</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Variante de laudo BI-RADS (1 = primeira)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>P</kbd></td><td>Trocar perfil</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Aplicar a categoria sugerida</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Desfazer</td></tr>
@@ -264,7 +279,7 @@ function maxCat(a, b, H){ if (a == null) return b; if (b == null) return a; retu
 
 /* ================= SISCAN ================= */
 function scSide(){ const b = SC.base; return {pele: b.pele, tipo: b.tipo, ach: [], linf: b.linf, ben: b.ben.slice()}; }
-function scBase(){ return {p: 'siscan', exame: 'BIL', nimg: SC.base.nimg, sd: {D: scSide(), E: scSide()}, cls: {D: SC.base.cls, E: SC.base.cls}, mag: false, variant: SC.variants[0].title}; }
+function scBase(){ return {p: 'siscan', exame: 'BIL', nimg: SC.base.nimg, sd: {D: scSide(), E: scSide()}, cls: {D: SC.base.cls, E: SC.base.cls}, mag: false, variant: 'Máscara única'}; }
 function scSides(st){ return st.exame === 'BIL' ? ['D', 'E'] : [st.exame]; }
 function blank(v){ return (v === undefined || v === null || String(v).trim() === '') ? '__' : String(v).trim(); }
 function scAchText(a){
@@ -401,16 +416,20 @@ function targets(lado){
 const expand = t => t.flatMap(x => x === 'B' ? PROF[prof].sides(st()) : [x]);
 
 /* ---------- ações (botões) ---------- */
-function act(id){
+const SC_ORD = Object.keys(SC.ach);
+function act(id, sdo){
   const b = BTN[prof][id]; if (!b) return false;
   const s = st();
   if (prof === 'siscan'){
-    const T = expand(targets(b.group !== 'exame' && b.group !== 'nimg' && b.group !== 'obs'));
+    const perSide = b.group !== 'exame' && b.group !== 'nimg' && b.group !== 'obs';
+    let T;
+    if (perSide && sdo){ T = (sdo === 'B' ? ['D', 'E'] : [sdo]).filter(x => PROF.siscan.sides(s).includes(x)); if (!T.length){ toast('Esta mama não foi radiografada'); return false; } }
+    else T = expand(targets(perSide));
     switch (b.op){
       case 'exame': s.exame = b.val; s.nimg = b.val === 'BIL' ? '4' : '2'; break;
       case 'nimg': s.nimg = b.val; break;
       case 'pele': case 'tipo': case 'linf': T.forEach(x => s.sd[x][b.op] = b.val); break;
-      case 'achado': T.forEach(x => s.sd[x].ach.push({u: uid(), t: b.val, f: Object.assign(clone(SC.ach[b.val].f), b.f || {})})); if (b.val === 'mc' && T.length) s.mag = true; break;
+      case 'achado': T.forEach(x => { const a = s.sd[x].ach; a.push({u: uid(), t: b.val, f: Object.assign(clone(SC.ach[b.val].f), b.f || {})}); a.sort((p, q) => SC_ORD.indexOf(p.t) - SC_ORD.indexOf(q.t)); }); if (b.val === 'mc' && T.length) s.mag = true; break;
       case 'ben': { const all = T.length && T.every(x => s.sd[x].ben.includes(b.val));
         T.forEach(x => { const a = s.sd[x].ben; if (all) a.splice(a.indexOf(b.val), 1); else if (!a.includes(b.val)) a.push(b.val); }); break; }
       case 'bi1': T.forEach(x => { s.sd[x].ben = []; if (!s.sd[x].ach.length) s.cls[x] = '1'; else toast(NOMEL[x] + ' tem achado: categoria mantida'); }); break;
@@ -509,6 +528,7 @@ function updStatus(){
   $('examName').textContent = (prof === 'birads' ? 'BI-RADS® v2025' : 'SISCAN') + ' · ' + (s.variant || 'personalizado');
 }
 function loadVariant(i){
+  if (prof === 'siscan') return;
   const v = PROF[prof].data.variants[i]; if (!v) return;
   pushUndo();
   const keep = side; S[prof] = PROF[prof].base();
@@ -533,10 +553,10 @@ function chip(b, on, sug, extraCls){
   const rasc = /rascunho/.test(b.origem || '') ? ' rasc' : '';
   return '<button type="button" class="chip' + (on ? ' on' : '') + (sug ? ' sug' : '') + rasc + (extraCls ? ' ' + extraCls : '') + '" data-b="' + esc(b.id) + '" title="' + esc((b.text && b.mode !== 'tec' && b.mode !== 'dens' ? b.text : (b.val || b.text || '')) + (b.nota ? '\n' + b.nota : '') + '\nOrigem: ' + (b.origem || '')) + '">' + esc(b.title) + '</button>';
 }
-function isOn(b){
+function isOn(b, sd){
   const s = st();
   if (prof === 'siscan'){
-    const T = expand(side === 'B' || !['pele', 'tipo', 'linf', 'ben'].includes(b.op) ? ['B'] : [side]).filter(x => PROF.siscan.sides(s).includes(x));
+    const T = sd ? [sd] : expand(side === 'B' || !['pele', 'tipo', 'linf', 'ben'].includes(b.op) ? ['B'] : [side]).filter(x => PROF.siscan.sides(s).includes(x));
     if (b.op === 'exame') return s.exame === b.val; if (b.op === 'nimg') return s.nimg === b.val; if (b.op === 'mag') return s.mag;
     if (['pele', 'tipo', 'linf'].includes(b.op)) return T.length > 0 && T.every(x => s.sd[x][b.op] === b.val);
     if (b.op === 'ben') return T.length > 0 && T.every(x => s.sd[x].ben.includes(b.val));
@@ -573,17 +593,37 @@ function renderItems(){
     [s.ind, s.comp].forEach(it => { const b = BTN.birads[it.bid]; if ((b.fields || []).length) cards.push(itemCard(it, b.title, '', b.fields, BR.sel).replace(/<button type="button" class="x"[^>]*>✕<\/button>/, '')); });
     s.items.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, (b.mode === 'sec' ? '↳ ' : '') + b.title, it.side ? {D: 'D', E: 'E', B: 'Bil'}[it.side] : '', b.fields || [], BR.sel)); });
     s.extras.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, b.title, '', b.fields || [], BR.sel)); });
-  } else {
-    PROF.siscan.sides(s).forEach(x => s.sd[x].ach.forEach(a => { const keys = Object.keys(SC.ach[a.t].f).filter(k => k !== 'us' || a.f.fez_us === 'Sim'); cards.push(itemCard(a, SC.ach[a.t].nome, x, keys, SC.sel)); }));
   }
   $('itemsSec').innerHTML = cards.length ? '<div class="card sec find"><div class="sec-h"><span class="tt">Achados inseridos</span><span class="src">campos atualizam o laudo ao vivo · ✕ remove</span></div><div class="sec-b"><div class="items">' + cards.join('') + '</div></div></div>' : '';
 }
 function renderVariants(){
+  document.body.classList.toggle('prof-siscan', prof === 'siscan');
+  if (prof === 'siscan'){ $('varList').innerHTML = ''; return; }
   const vs = PROF[prof].data.variants, s = st();
   $('varHead').textContent = (prof === 'birads' ? 'BI-RADS v2025' : 'SISCAN (máscaras)') + ' · laudos';
   $('varList').innerHTML = vs.map((v, i) => '<button type="button" class="exam-btn' + (s.variant === v.title ? ' active' : '') + '" data-var="' + i + '" title="' + esc('Alt+' + (i + 1 <= 9 ? i + 1 : '')) + '"><span class="nm">' + esc(v.title) + '</span>' + (i === 0 ? '<span class="lr">normal</span>' : '') + '</button>').join('');
 }
+function scChips(g, sd){ return '<div class="chips">' + g.botoes.map(b => { const add = b.op === 'achado'; let h = chip(b, !add && isOn(b, sd), false, add ? 'add' : ''); return sd ? h.replace('<button ', '<button data-sd="' + sd + '" ') : h; }).join('') + '</div>'; }
+function renderScMask(){
+  const s = st(), G = {}; SC.groups.forEach(g => G[g.id] = g);
+  const row = (lbl, inner) => '<div class="mrow"><span class="lbl">' + esc(lbl) + '</span><div>' + inner + '</div></div>';
+  const html = ['<div class="card sec base" data-g="exame"><div class="sec-h"><span class="tt">Mamografia — máscara SISMAMA</span><span class="src">abre no normal (B2 densa) · inclua achados em cada mama</span></div><div class="sec-b">' +
+    row('Exame', scChips(G.exame)) + row('Nº de imagens', scChips(G.nimg)) + '</div></div>'];
+  ['D', 'E'].forEach(x => {
+    if (!PROF.siscan.sides(s).includes(x)){ html.push('<div class="card mask-off" data-mama="' + x + '">' + NOME[x] + ': não radiografada</div>'); return; }
+    const d = s.sd[x], cnt = {};
+    const items = d.ach.map(a => { cnt[a.t] = (cnt[a.t] || 0) + 1; const n = d.ach.filter(q => q.t === a.t).length > 1 ? ' ' + cnt[a.t] : '';
+      const keys = Object.keys(SC.ach[a.t].f).filter(k => k !== 'us' || a.f.fez_us === 'Sim');
+      return itemCard(a, SC.ach[a.t].nome + n, '', keys, SC.sel); }).join('');
+    html.push('<div class="card sec find mask-side ' + x.toLowerCase() + '" data-mama="' + x + '"><div class="sec-h"><span class="tt">' + NOME[x] + '</span><span class="pill info">' + (d.ach.length ? d.ach.length + ' achado' + (d.ach.length > 1 ? 's' : '') : 'sem achados') + '</span><span class="src">categoria ' + s.cls[x] + ' · ★ ' + scSug(s, x) + '</span></div><div class="sec-b">' +
+      row('Pele', scChips(G.pele, x)) + row('Tipo de mama', scChips(G.tipo, x)) +
+      row('Achados', scChips(G.achados, x) + (items ? '<div class="items">' + items + '</div>' : '')) +
+      row('Linfonodos axilares', scChips(G.linf, x)) + row('Achados benignos', scChips(G.ben, x)) + '</div></div>');
+  });
+  $('sections').innerHTML = html.join('');
+}
 function renderSections(){
+  if (prof === 'siscan') return renderScMask();
   const s = st(), groups = PROF[prof].data.groups, html = [];
   groups.forEach(g => {
     const lado = g.lado || g.botoes.some(b => b.lado);
@@ -603,6 +643,10 @@ function renderConcl(){
   const sugs = ss.map(x => P.sug(s, x)), differs = ss.some((x, i) => s.cls[x] !== sugs[i]);
   let h = '<div class="card sec base" id="conclCard"><div class="sec-h"><span class="tt">Conclusão por mama — ' + (prof === 'birads' ? 'BI-RADS® v2025' : 'Classificação radiológica SISCAN') + '</span><span class="src">★ = sugerida pelos achados</span></div><div class="sec-b">' + rows.join('') +
     '<div class="sugbox"><span>Sugestão: ' + ss.map((x, i) => '<b data-sug="' + x + '">' + x + ': ' + sugs[i] + '</b>').join(' · ') + '</span><button type="button" class="btn ' + (differs ? '' : 'ghost') + '" id="applySug" title="Alt+S"' + (differs ? '' : ' disabled') + '>Aplicar sugestão</button></div>';
+  if (prof === 'siscan'){
+    const dn = scDense(s);
+    h += '<div class="row" style="margin-top:9px"><span class="lbl">Observações</span><div class="chips">' + chip(BTN.siscan['ob-mag'], s.mag) + '</div><span class="obsauto">Obs de US em mama densa: <b>' + (dn ? 'incluída (automática)' : 'não se aplica') + '</b></span></div>';
+  }
   if (prof === 'birads'){
     h += '<div class="row" style="margin-top:9px"><span class="lbl">Complementos</span><div class="chips">' + BR.extras.map(b => chip(b, isOn(b))).join('') + '</div></div>';
     if (ss.some(x => s.cls[x] === '0a')) h += '<div class="row"><div class="fld"><label>Avaliação adicional (BI-RADS 0)</label><input class="txt" data-cf="avaliacao" value="' + esc(s.cf.avaliacao) + '" style="width:340px"></div></div>';
@@ -620,7 +664,7 @@ function renderUI(){
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-b],[data-cls],[data-var],[data-del],#applySug'); if (!t) return;
-  if (t.dataset.b) doAction(() => act(t.dataset.b));
+  if (t.dataset.b) doAction(() => act(t.dataset.b, t.dataset.sd));
   else if (t.dataset.cls){ const [x, c] = t.dataset.cls.split(':'); doAction(() => { st().cls[x] = c; }); }
   else if (t.dataset.var) loadVariant(+t.dataset.var);
   else if (t.dataset.del) doAction(() => removeItem(+t.dataset.del));
@@ -634,9 +678,9 @@ function onField(e){
   if (fieldUndo !== n.dataset.u + n.dataset.k){ pushUndo(); fieldUndo = n.dataset.u + n.dataset.k; }
   it.f[n.dataset.k] = n.value; refresh();
 }
-document.addEventListener('input', e => { if (e.target.closest('#itemsSec,#conclSec')) onField(e); });
-document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.closest('#itemsSec,#conclSec')) onField(e); });
-document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('#itemsSec,#conclSec')) fieldUndo = null; });
+document.addEventListener('input', e => { if (e.target.closest('#itemsSec,#conclSec,#sections')) onField(e); });
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.closest('#itemsSec,#conclSec,#sections')) onField(e); });
+document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('#itemsSec,#conclSec,#sections')) fieldUndo = null; });
 ta.addEventListener('input', () => { if (fieldUndo !== 'ta'){ pushUndo(); fieldUndo = 'ta'; } updStatus(); });
 ta.addEventListener('blur', () => { if (fieldUndo === 'ta') fieldUndo = null; });
 [...$('profSeg').children].forEach(b => b.onclick = () => { pushUndo(); setProf(b.dataset.v); });
@@ -675,7 +719,7 @@ $('helpBtn').onclick = () => $('helpModal').classList.add('on');
 $('helpClose').onclick = () => $('helpModal').classList.remove('on');
 $('helpModal').onclick = e => { if (e.target.id === 'helpModal') $('helpModal').classList.remove('on'); };
 $('sideToggle').onclick = () => $('sidebar').classList.toggle('collapsed');
-$('aboutData').textContent = 'Perfis: BI-RADS® v2025 (' + BR.variants.length + ' laudos, ' + Object.keys(BTN.birads).length + ' botões) e SISCAN (' + SC.variants.length + ' máscaras OneLaudos, ' + Object.keys(BTN.siscan).length + ' botões). Gerado em ' + DATA.generated + '. Arquivo único, offline, sem dados de paciente.';
+$('aboutData').textContent = 'Perfis: BI-RADS® v2025 (' + BR.variants.length + ' laudos, ' + Object.keys(BTN.birads).length + ' botões) e SISCAN (máscara única que reproduz as ' + SC.variants.length + ' máscaras OneLaudos, ' + Object.keys(BTN.siscan).length + ' botões). Gerado em ' + DATA.generated + '. Arquivo único, offline, sem dados de paciente.';
 document.addEventListener('keydown', e => {
   const k = e.key, code = e.code;
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && k.toLowerCase() === 'c'){ e.preventDefault(); copy(); return; }

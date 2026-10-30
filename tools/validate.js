@@ -6,6 +6,7 @@ const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const EXP = JSON.parse(fs.readFileSync(path.join(__dirname, 'expected_siscan.json'), 'utf8'));
 let pass = 0, fail = 0; const fails = [];
 function t(name, cond, info){ if (cond){ pass++; } else { fail++; fails.push(name + (info ? '\n      ' + info : '')); } }
+const NOMEM = {D: 'Mama Direita', E: 'Mama Esquerda'};
 const norm = s => s.replace(/\*\*/g, '').split('\n').map(l => l.replace(/\s+/g, ' ').trim().replace(/\s+:/g, ':')).filter(Boolean);
 const same = (a, b) => JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 function firstDiff(a, b){ const A = norm(a), B = norm(b); for (let i = 0; i < Math.max(A.length, B.length); i++) if (A[i] !== B[i]) return 'linha ' + i + ': obtido «' + A[i] + '» esperado «' + B[i] + '»'; return ''; }
@@ -14,17 +15,26 @@ function boot(){
   const errs = [];
   const dom = new JSDOM(HTML, {runScripts: 'dangerously', url: 'file:///laudos-mmg/index.html', pretendToBeVisual: true,
     beforeParse(w){ w.__clip = null; w.onerror = m => errs.push(String(m)); Object.defineProperty(w.navigator, 'clipboard', {value: {writeText: x => { w.__clip = x; return Promise.resolve(); }}}); }});
-  const w = dom.window, d = w.document;
+  const w = dom.window, d = w.document; let cur = 'D';
   const A = {
     w, d, errs, R: () => d.getElementById('report').value,
     click: sel => { const n = d.querySelector(sel); if (!n) throw new Error('sem elemento ' + sel); n.click(); },
-    btn: id => A.click('#sections [data-b="' + id + '"], #conclSec [data-b="' + id + '"]'),
-    side: s => A.click('#sideSeg [data-v="' + s + '"]'),
+    // SISCAN (máscara única): botões por mama têm data-sd; "lado" B = clicar no bloco de cada mama examinada
+    btn: id => {
+      if (w.__MMG__.prof === 'siscan' && d.querySelector('#sections [data-b="' + id + '"][data-sd]')){
+        const ex = w.__MMG__.S.siscan.exame, sides = cur === 'B' ? (ex === 'BIL' ? ['D', 'E'] : [ex]) : [cur];
+        sides.forEach(x => { const n = d.querySelector('#sections [data-b="' + id + '"][data-sd="' + x + '"]'); if (!n) throw new Error('sem botão ' + id + ' na ' + x); n.click(); });
+        return;
+      }
+      A.click('#sections [data-b="' + id + '"], #conclSec [data-b="' + id + '"]');
+    },
+    sc: (id, x) => A.click('#sections [data-mama="' + x + '"] [data-b="' + id + '"]'),
+    side: s => { cur = s; A.click('#sideSeg [data-v="' + s + '"]'); },
     prof: p => A.click('#profSeg [data-v="' + p + '"]'),
     variant: i => d.querySelectorAll('#varList [data-var]')[i].click(),
     apply: () => A.click('#applySug'),
     cls: (s, c) => A.click('#conclSec [data-cls="' + s + ':' + c + '"]'),
-    field: (k, v, nth = 0) => { const n = d.querySelectorAll('#itemsSec [data-k="' + k + '"]')[nth]; if (!n) throw new Error('sem campo ' + k); n.value = v; n.dispatchEvent(new w.Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); },
+    field: (k, v, nth = 0, scope = '') => { const n = d.querySelectorAll(scope ? scope + ' [data-k="' + k + '"]' : '#itemsSec [data-k="' + k + '"], #sections [data-k="' + k + '"]')[nth]; if (!n) throw new Error('sem campo ' + k); n.value = v; n.dispatchEvent(new w.Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); },
     run: recipe => recipe.forEach(([k, a, b, c]) => { if (k === 'side') A.side(a); else if (k === 'btn') A.btn(a); else if (k === 'apply') A.apply(); else if (k === 'cls') A.cls(a, b); else if (k === 'field') { A.field(b, c); } }),
     reset: () => A.click('#resetBtn'), undo: () => A.click('#undoBtn'),
   };
@@ -66,8 +76,10 @@ Recomendação: rastreamento mamográfico de rotina.`;
   A.prof('siscan');
   t('troca para SISCAN abre a máscara B2 densa', same(A.R(), EXP.expected['B2 densa']), firstDiff(A.R(), EXP.expected['B2 densa']));
   t('B2 densa: texto literal da máscara (só espaços/markdown)', same(A.R(), EXP.literal['B2 densa']));
-  t('SISCAN: 18 variantes na lista', A.d.querySelectorAll('#varList [data-var]').length === 18);
-  A.side('D'); A.btn('ac-nod');
+  t('SISCAN: sem lista lateral de máscaras (máscara única)', A.d.querySelectorAll('#varList [data-var]').length === 0 && A.d.body.classList.contains('prof-siscan'));
+  t('SISCAN: blocos Mama Direita e Mama Esquerda com pele/tipo/achados/linfonodos/benignos', ['D', 'E'].every(x => ['pe-n', 'ti-pd', 'ac-nod', 'ac-nodi', 'ac-mc', 'ac-af', 'ac-ad', 'ac-den', 'ac-dis', 'ac-duc', 'li-n', 'li-a', 'be-lin', 'be-cir', 'be-imp', 'bi1'].every(id => A.d.querySelector('[data-mama="' + x + '"] [data-b="' + id + '"][data-sd="' + x + '"]'))));
+  t('SISCAN: exame, nº de imagens e magnificação acessíveis', ['ex-bil', 'ex-d', 'ex-e', 'ni-4', 'ni-8', 'ni-2', 'ob-mag'].every(id => A.d.querySelector('[data-b="' + id + '"]')));
+  A.sc('ac-nod', 'D');
   const scMod = A.R();
   A.prof('birads');
   t('volta para BI-RADS mantém o laudo BI-RADS', A.R() === BR_NORMAL);
@@ -76,20 +88,24 @@ Recomendação: rastreamento mamográfico de rotina.`;
 }
 
 /* ---------- 3. 18 máscaras SISCAN = base + botões (cliques reais) e como variantes ---------- */
-EXP.variants.forEach(([name, recipe], i) => {
+const RECIPE = {}; EXP.variants.forEach(([name, recipe]) => RECIPE[name] = recipe);
+EXP.variants.forEach(([name, recipe]) => {
   const A = boot(); A.prof('siscan');
   A.run(recipe);
-  t('SISCAN base+botões reproduz «' + name + '»', same(A.R(), EXP.expected[name]), firstDiff(A.R(), EXP.expected[name]));
-  const B = boot(); B.prof('siscan'); B.variant(i);
-  t('SISCAN variante «' + name + '» = máscara', same(B.R(), EXP.expected[name]), firstDiff(B.R(), EXP.expected[name]));
+  t('SISCAN máscara única + cliques reproduz «' + name + '»', same(A.R(), EXP.expected[name]), firstDiff(A.R(), EXP.expected[name]));
 });
+{ // as 18 em sequência na mesma sessão, com Resetar entre elas
+  const A = boot(); A.prof('siscan'); let ok = 0, bad = [];
+  EXP.variants.forEach(([name, recipe]) => { A.reset(); A.side('D'); A.run(recipe); if (same(A.R(), EXP.expected[name])) ok++; else bad.push(name); });
+  t('SISCAN: as 18 máscaras em sequência a partir da máscara única (Resetar entre elas)', ok === 18, bad.join(', '));
+}
 {
   // diferenças vs texto literal: apenas as correções registradas
   const C = JSON.parse(fs.readFileSync(path.join(ROOT, 'source', 'corrections-applied.json'), 'utf8'));
   t('corrections-applied: provalvemente (2), Categoria 2 BI-RADS (1), Obs auto (6)', C.filter(c => c.antes === 'provalvemente').length === 2 && C.filter(c => c.antes === 'Categoria 2 BI-RADS').length === 1 && C.filter(c => c.campo === 'obs').length === 6);
-  const A = boot(); A.prof('siscan'); A.variant(11);
+  const A = boot(); A.prof('siscan'); A.run(RECIPE['Micro ESQ']);
   t('Micro ESQ corrigida: "Categoria BI-RADS 2" e "provavelmente"', /Mama direita: Categoria BI-RADS 2 - /.test(A.R()) && /provavelmente benignos/.test(A.R()) && !/provalvemente|Categoria 2 BI-RADS/.test(A.R()));
-  t('b4 siscan mantém "Fez ultrassonografia? Não" (pendente)', (() => { A.variant(14); return /Contorno: irregular[^\n]*\nFez ultrassonografia\? Não/.test(A.R()); })());
+  t('b4 siscan mantém "Fez ultrassonografia? Não" (pendente)', (() => { A.reset(); A.run(RECIPE['b4 siscan MD']); return /Contorno: irregular[^\n]*\nFez ultrassonografia\? Não/.test(A.R()); })());
 }
 
 /* ---------- 4. troca de variante BI-RADS ---------- */
@@ -121,8 +137,9 @@ EXP.variants.forEach(([name, recipe], i) => {
   t('SISCAN lado E muda só a mama esquerda', /Mama Esquerda :\nPele: Normal\nTipo de mama: Adiposa/.test(S.R()) && /Mama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa/.test(S.R()));
   S.side('B'); S.btn('li-nv');
   t('SISCAN Bil muda as duas mamas', (S.R().match(/Linfonodos axilares: Não visibilizados/g) || []).length === 2);
-  S.btn('ex-d'); S.side('E'); const before = S.R(); S.btn('ti-pa');
-  t('SISCAN exame só direita: clique na esquerda é ignorado', S.R() === before && /Mama Esquerda : não radiografada/.test(S.R()));
+  S.btn('ex-d');
+  t('SISCAN exame só direita: bloco da esquerda some (não radiografada)', !S.d.querySelector('[data-sd="E"]') && S.d.querySelector('.mask-off[data-mama="E"]') && /Mama Esquerda : não radiografada/.test(S.R()));
+  S.btn('ex-bil'); t('SISCAN volta a bilateral: bloco da esquerda volta com o estado anterior', !!S.d.querySelector('[data-sd="E"]') && /Mama Esquerda :\nPele: Normal\nTipo de mama: Adiposa/.test(S.R()));
 }
 
 /* ---------- 6. substituição no mesmo lugar ---------- */
@@ -207,7 +224,7 @@ EXP.variants.forEach(([name, recipe], i) => {
   A.undo(); t('Desfazer volta ao normal', A.R() === BR_NORMAL);
   A.btn('calcs-amorf'); A.btn('dens-a'); A.reset(); t('Resetar volta ao laudo normal', A.R() === BR_NORMAL && !A.d.querySelector('#itemsSec .item'));
   A.undo(); t('Desfazer depois de Resetar recupera', /Calcificações amorfas/.test(A.R()));
-  const S = boot(); S.prof('siscan'); S.variant(14); S.reset(); t('SISCAN Resetar → B2 densa', same(S.R(), EXP.expected['B2 densa']));
+  const S = boot(); S.prof('siscan'); S.run(RECIPE['b4 siscan MD']); S.reset(); t('SISCAN Resetar → B2 densa', same(S.R(), EXP.expected['B2 densa']));
   S.undo(); t('SISCAN Desfazer após Resetar → b4', /Contorno: irregular/.test(S.R()));
   S.prof('birads'); S.undo(); t('Desfazer troca de perfil', S.w.__MMG__.prof === 'siscan');
 }
@@ -222,9 +239,44 @@ EXP.variants.forEach(([name, recipe], i) => {
   A.btn('dens-c'); t('edição manual mantida depois de trocar densidade', /Nota manual do médico\./.test(A.R()) && /\(C\)/.test(A.R()));
 }
 
+/* ---------- 12b. SISCAN: vários achados, duas mamas, remoção no meio, Desfazer ---------- */
+{
+  const S = boot(); S.prof('siscan'); const R = S.R;
+  const block = x => { const L = R().split('\n'), i = L.indexOf(NOMEM[x] + ' :'), j = L.indexOf('', i); return L.slice(i, j); };
+  S.sc('ac-nod', 'D'); S.field('tam', '8', 0, '[data-mama="D"]'); S.field('loc', 'QSL', 0, '[data-mama="D"]');
+  S.sc('ac-mc', 'D');
+  S.sc('ac-nodi', 'D'); S.field('tam', '22', 1, '[data-mama="D"]'); S.field('loc', 'QIM', 1, '[data-mama="D"]');
+  let b = block('D');
+  t('2 nódulos + micro na mesma mama: ordem clínica (nódulos antes da micro)', b[3].startsWith('Nódulo: Localização: QSL Tamanho (em mm) 8 Contorno: regular') && b[4] === 'Fez ultrassonografia? Não' && b[5].startsWith('Nódulo: Localização: QIM Tamanho (em mm) 22 Contorno: irregular') && b[7].startsWith('Microcalcificações:'), b.join(' | '));
+  t('cartões numerados: Nódulo 1 / Nódulo 2', /Nódulo 1/.test(S.d.querySelector('[data-mama="D"]').textContent) && /Nódulo 2/.test(S.d.querySelector('[data-mama="D"]').textContent));
+  t('campo do 2º nódulo não altera o 1º', (R().match(/Tamanho \(em mm\) 8 /g) || []).length === 1 && (R().match(/Tamanho \(em mm\) 22 /g) || []).length === 1);
+  S.sc('ac-af', 'E'); S.sc('ac-den', 'E'); S.sc('be-lin', 'E');
+  const e = block('E');
+  t('achados na esquerda ficam no bloco da esquerda', e[3] === 'Assimetria focal: Localização: QSL' && e[4] === 'Área densa: Localização: QSL' && /Achados benignos: Calcificações tipicamente benignas, Linfonodo intramamário/.test(e.join('\n')) && !block('D').some(l => /Assimetria|Área densa/.test(l)), e.join(' | '));
+  t('sugestão com vários achados: D = 4 (irregular + micro), E = 0', S.d.querySelector('[data-cls="D:4"]').classList.contains('sug') && S.d.querySelector('[data-cls="E:0"]').classList.contains('sug') && /Mama direita: Categoria BI-RADS 2/.test(R()));
+  S.apply(); t('aplicar sugestão nas duas mamas', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && /Mama esquerda: Categoria BI-RADS 0 - /.test(R()));
+  t('micro liga magnificação + US (mama densa)', /Sugere-se magnificação\.\nA ultrassonografia/.test(R()));
+  const full = R();
+  // remover o achado do meio (2º nódulo da direita)
+  const dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[1].click();
+  b = block('D');
+  t('remover achado do meio: sobra 1º nódulo e micro, campos preservados', b[3].startsWith('Nódulo: Localização: QSL Tamanho (em mm) 8') && b[5].startsWith('Microcalcificações:') && !/QIM Tamanho \(em mm\) 22/.test(R()), b.join(' | '));
+  t('remover não troca a categoria sozinho (★ muda para 0: nódulo regular + micro)', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && S.d.querySelector('[data-cls="D:0"]').classList.contains('sug'));
+  S.undo(); t('Desfazer devolve o achado removido no mesmo lugar, com os campos', R() === full);
+  S.undo(); S.undo(); S.undo(); S.undo();
+  t('Desfazer em sequência volta passo a passo', !/Linfonodo intramamário/.test(R()) && !/Área densa/.test(R()) && !/Assimetria focal/.test(R()) && /Mama direita: Categoria BI-RADS 2/.test(R()));
+  S.reset(); t('Resetar volta à máscara normal (B2 densa)', same(R(), EXP.expected['B2 densa']));
+  // duas mamas + próteses + exame unilateral
+  S.btn('ni-8'); S.sc('be-cir', 'D'); S.sc('be-imp', 'D'); S.sc('be-cir', 'E'); S.sc('be-imp', 'E');
+  t('próteses: 8 imagens + cirurgia + implante nas duas mamas = máscara Próteses', same(R(), EXP.expected['Próteses']), firstDiff(R(), EXP.expected['Próteses']));
+  S.reset(); S.btn('ex-e'); S.sc('ac-nod', 'E'); S.sc('ac-nod', 'E');
+  t('só esquerda com 2 nódulos', /MAMOGRAFIA ESQUERDA/.test(R()) && (R().match(/^Nódulo:/gm) || []).length === 2 && /Mama Direita : não radiografada/.test(R()));
+  S.sc('li-a', 'E'); S.sc('ti-a', 'E'); t('linfonodos aumentados + adiposa (sem Obs US)', /Linfonodos axilares: Aumentados/.test(R()) && !/ultrassonografia deve ser/.test(R()));
+}
+
 /* ---------- 13. Copiar para o RIS ---------- */
 {
-  const S = boot(); S.prof('siscan'); S.variant(10); S.click('#copyBtn');
+  const S = boot(); S.prof('siscan'); S.run(RECIPE['Micro DIR']); S.click('#copyBtn');
   const c = S.w.__clip;
   t('Copiar envia texto ao clipboard', typeof c === 'string' && c.length > 100);
   t('Copiar: sem espaços no fim de linha', c && !/[ \t]+\n/.test(c) && !/[ \t]$/.test(c));
