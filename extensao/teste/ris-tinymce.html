@@ -1,20 +1,56 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>RIS falso com TinyMCE 5.6.2 (como o OneLaudos)</title>
-<script src="/vendor/tinymce/tinymce.min.js"></script>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>RIS falso com TinyMCE (configurações como o OneLaudos e variações)</title>
+<script>
+// ?v=5 (TinyMCE 5.6.2, como o OneLaudos) | ?v=6 (TinyMCE 6.8)
+// ?cfg=padrao | nopaste | paste_as_text | div | false (forced_root_block:false, só v5) | achata (paste_preprocess tira as tags) | filtra_p (insertContent perde os <p>)
+//      | mobilemed (plugins e handlers PastePreProcess/PastePostProcess do OneLaudos que reescrevem <p> -> textContent)
+const q = new URLSearchParams(location.search), V = q.get('v') || '5', CFG = q.get('cfg') || 'padrao';
+document.write('<script src="/vendor/tinymce' + (V === '6' ? '6' : '') + '/tinymce.min.js"><\/script>');
+</script>
 </head><body>
-<h3>RIS falso — TinyMCE 5.6.2 em iframe + modelo simulando ui-tinymce (AngularJS)</h3>
+<h3>RIS falso — TinyMCE em iframe + modelo simulando ui-tinymce (AngularJS)</h3>
 <p>Outro editor (cabeçalho):</p><textarea id="cab"></textarea>
 <p>Laudo:</p><textarea id="laudo"></textarea>
 <script>
-// ?paste=0 desliga o plugin paste
-const q = new URLSearchParams(location.search), plugins = q.get('paste') === '0' ? 'lists' : 'lists paste';
-window.__model = {cab: '', laudo: ''}; window.__modelUpdates = 0;
-function uiTinymce(id){
+window.__model = {cab: '', laudo: ''}; window.__modelUpdates = 0; window.__cfg = V + '/' + CFG;
+function uiTinymce(id, extra){
   // mesmo gatilho do angular-ui-tinymce usado pelo Mobilemed: ExecCommand/change/NodeChange, debounce 400 ms, só se isDirty
   let t;
-  return ed => ed.on('ExecCommand change NodeChange ObjectResized', () => { clearTimeout(t); t = setTimeout(() => { if (ed.isDirty()){ ed.save(); window.__model[id] = ed.getContent().trim(); window.__modelUpdates++; } }, 400); });
+  return ed => { ed.on('ExecCommand change NodeChange ObjectResized', () => { clearTimeout(t); t = setTimeout(() => { if (ed.isDirty()){ ed.save(); window.__model[id] = ed.getContent().trim(); window.__modelUpdates++; } }, 400); }); if (extra) extra(ed); };
 }
-tinymce.init({selector: '#cab', height: 160, menubar: false, plugins, setup: uiTinymce('cab'), init_instance_callback: ed => ed.setContent('<p>CABEÇALHO</p>')});
-tinymce.init({selector: '#laudo', height: 420, menubar: false, plugins, setup: uiTinymce('laudo'), init_instance_callback: ed => { ed.setContent('<p>Máscara: </p>'); window.__pronto = true; }});
+// cópia dos handlers do OneLaudos (app.js, modo "formatação"): achatam cada <p> no seu textContent (as <br> somem)
+function mobilemedHandlers(ed){
+  const E = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  ed.on('PastePreProcess', e => {
+    const a = document.createElement('div'); a.innerHTML = e.content; const ps = a.querySelectorAll('p'); let o = '';
+    if (ps.length) for (const p of ps) o += '<p>' + E(p.textContent || '') + '</p>'; else { const i = (a.textContent || '').trim(); if (i) o = '<p>' + E(i) + '</p>'; }
+    e.content = o;
+    e.target.editorCommands.execCommand('fontName', false, 'Arial'); e.target.editorCommands.execCommand('fontSize', false, '11pt');
+  });
+  ed.on('PastePostProcess', e => {
+    const r = [], ps = e.node.querySelectorAll ? e.node.querySelectorAll('p') : [];
+    if (ps.length) for (const p of ps) r.push(p.textContent || ''); else r.push(e.node.textContent || '');
+    if (r.length){ while (e.node.firstChild) e.node.removeChild(e.node.firstChild); for (const x of r){ const d = document.createElement('p'); d.textContent = x; e.node.appendChild(d); } }
+  });
+  ed.on('keydown', e => { if (e.keyCode === 13 && e.shiftKey){ e.preventDefault(); e.stopPropagation(); ed.execCommand('mceInsertNewLine'); return false; } });
+}
+const base = {height: 300, menubar: false, plugins: V === '6' ? 'lists' : 'lists paste'};
+const cfgs = {
+  padrao: {},
+  nopaste: {plugins: 'lists'},
+  paste_as_text: {paste_as_text: true},
+  div: {forced_root_block: 'div'},
+  false: {forced_root_block: false},
+  // insertContent que perde os <p> (BeforeSetContent troca </p> por espaço): força a extensão a desfazer e tentar <br>
+  filtra_p: {extra: ed => ed.on('BeforeSetContent', e => { if (e.selection) e.content = e.content.replace(/<\/?p>/g, ' '); })},
+  achata: {paste_preprocess: (ed, a) => { (a || ed).content = ((a || ed).content || '').replace(/<[^>]+>/g, ' '); }},
+  mobilemed: {plugins: V === '6' ? 'advlist autolink lists link image charmap preview anchor pagebreak searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking save table directionality emoticons template'
+    : 'advlist autolink lists link image charmap print preview hr anchor pagebreak paste searchreplace wordcount visualblocks visualchars code fullscreen insertdatetime media nonbreaking save table directionality emoticons template fullpage',
+    format_empty_lines: true, paste_data_images: true, paste_remove_styles: true, paste_retain_style_properties: '', browser_spellcheck: true, extra: mobilemedHandlers},
+};
+const c = Object.assign({}, base, cfgs[CFG] || {}); const extra = c.extra; delete c.extra;
+if (V === '6' && c.plugins) c.plugins = c.plugins.replace(/\bpaste\b/, '').trim();
+tinymce.init(Object.assign({}, c, {selector: '#cab', height: 140, setup: uiTinymce('cab'), init_instance_callback: ed => ed.setContent('<p>CABEÇALHO</p>')}));
+tinymce.init(Object.assign({}, c, {selector: '#laudo', setup: uiTinymce('laudo', extra), init_instance_callback: ed => { ed.setContent(c.forced_root_block === false ? 'Máscara: ' : '<p>Máscara: </p>'); ed.undoManager.clear(); ed.setDirty(false); window.__pronto = true; }}));
 </script>
 </body></html>

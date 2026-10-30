@@ -27,6 +27,8 @@ fs.symlinkSync(path.join(ROOT, 'index.html'), path.join(SRV, 'index.html'));
 fs.symlinkSync(EXT, path.join(SRV, 'extensao'));
 const temTiny = fs.existsSync(path.join(TINY, 'tinymce.min.js'));
 if (temTiny) fs.symlinkSync(TINY, path.join(SRV, 'vendor', 'tinymce'));
+const TINY6 = process.env.TINYMCE6_DIR || '/tmp/tmce6/package', temTiny6 = fs.existsSync(path.join(TINY6, 'tinymce.min.js')); // npm pack tinymce@6.8.5
+if (temTiny6) fs.symlinkSync(TINY6, path.join(SRV, 'vendor', 'tinymce6'));
 const CK4 = process.env.CKEDITOR4_DIR || '/tmp/ck4/package', temCk = fs.existsSync(path.join(CK4, 'ckeditor.js')); // npm pack ckeditor4@4.22.1
 if (temCk) fs.symlinkSync(CK4, path.join(SRV, 'vendor', 'ckeditor4'));
 const LAUDOS = `http://localhost:${PORT}/index.html`, RIS = q => `http://127.0.0.1:${PORT}/extensao/teste/ris-falso.html?only=${q}`;
@@ -97,7 +99,7 @@ const LAUDOS = `http://localhost:${PORT}/index.html`, RIS = q => `http://127.0.0
     const rich = await ctx.newPage(); await rich.goto(RIS('rich')); await sleep(300);
     const dr = await sw.evaluate(tx => self.__laudosRis.enviar(tx, -1), texto);
     const rt = await rich.evaluate(() => ({t: document.getElementById('rich').innerText, p: window.__pastes}));
-    t('(d) editor rico: escolhe o maior campo sem clique e usa paste sintético', dr.ok && dr.metodo === 'paste' && rt.p === 1, JSON.stringify(dr));
+    t('(d) editor rico: escolhe o maior campo sem clique; insertHTML <p> vence (paste sintético não foi preciso)', dr.ok && dr.metodo === 'insertHTML <p>' && rt.p === 0, JSON.stringify(dr));
     t('(d) editor rico: texto com parágrafos', norm(rt.t) === norm(texto));
     await rich.close();
 
@@ -109,33 +111,96 @@ const LAUDOS = `http://localhost:${PORT}/index.html`, RIS = q => `http://127.0.0
     t('(e) iframe de outra origem: textarea interno recebeu', /^Enviado/.test(m) && inner === texto, m);
     await xr.close();
 
-    // (f) TinyMCE 5.6.2 em iframe (editor do OneLaudos) com modelo estilo angular-ui-tinymce
-    if (!temTiny) t('TinyMCE disponível para o teste (TINYMCE_DIR)', false, TINY);
-    else for (const paste of ['1', '0']){
-      const tp = await ctx.newPage(); await tp.goto(`http://127.0.0.1:${PORT}/extensao/teste/ris-tinymce.html?paste=${paste}`);
-      await tp.waitForFunction(() => window.__pronto === true, null, {timeout: 10000});
+    // (f) TinyMCE em iframe com modelo estilo angular-ui-tinymce, em várias configurações (incl. as que achatam quebras)
+    const linhasW = norm(texto).split('\n');
+    const ultimo = async () => (await sw.evaluate(() => chrome.storage.session.get('ultimoEnvio'))).ultimoEnvio || {};
+    const estadoTiny = tp => tp.evaluate(() => {
+      const ed = tinymce.get('laudo'), out = [''];
+      (function walk(n){ for (let c = n.firstChild; c; c = c.nextSibling){ if (c.nodeType === 3) out[out.length - 1] += c.nodeValue; else if (c.nodeType === 1){ if (c.tagName === 'BR'){ out.push(''); continue; } const b = /^(P|DIV|LI|H\d|TR|TABLE|UL|OL|BLOCKQUOTE)$/.test(c.tagName); if (b) out.push(''); walk(c); if (b) out.push(''); } } })(ed.getBody());
+      const m = document.createElement('div'); m.innerHTML = window.__model.laudo.replace(/<br\s*\/?>|<\/p>|<\/div>/g, '\n');
+      return {linhas: out.map(l => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean), html: ed.getContent(), cab: tinymce.get('cab').getContent(), modelTxt: m.textContent, n: window.__modelUpdates};
+    });
+    const semMascara = L => { const x = L.slice(); if (x.length) x[0] = x[0].replace(/^Máscara:\s*/, ''); return x.filter(Boolean); };
+    const casos = [['5', 'padrao'], ['5', 'nopaste'], ['5', 'paste_as_text'], ['5', 'div'], ['5', 'false'], ['5', 'achata'], ['5', 'filtra_p'], ['5', 'mobilemed'],
+      ['6', 'padrao'], ['6', 'paste_as_text'], ['6', 'div'], ['6', 'achata'], ['6', 'mobilemed']];
+    if (!temTiny) t('TinyMCE 5 disponível para o teste (TINYMCE_DIR)', false, TINY);
+    if (!temTiny6) t('TinyMCE 6 disponível para o teste (TINYMCE6_DIR)', false, TINY6);
+    for (const [v, cfgName] of casos){
+      if ((v === '5' && !temTiny) || (v === '6' && !temTiny6)) continue;
+      const tag = '(f) TinyMCE ' + v + ' [' + cfgName + ']';
+      const tp = await ctx.newPage(); await tp.goto(`http://127.0.0.1:${PORT}/extensao/teste/ris-tinymce.html?v=${v}&cfg=${cfgName}`);
+      await tp.waitForFunction(() => window.__pronto === true, null, {timeout: 15000});
       await tp.frameLocator('#laudo_ifr').locator('body').click(); await tp.keyboard.press('Control+End');
       m = await enviar();
       await tp.waitForTimeout(700);
-      const st = await tp.evaluate(() => ({txt: tinymce.get('laudo').getContent({format: 'text'}), html: tinymce.get('laudo').getContent(), cab: tinymce.get('cab').getContent(), model: window.__model.laudo, modelTxt: (() => { const d = document.createElement('div'); d.innerHTML = window.__model.laudo.replace(/<br\s*\/?>|<\/p>/g, '\n'); return d.textContent; })(), n: window.__modelUpdates}));
-      const tag = paste === '1' ? '(f) TinyMCE com plugin paste' : '(f) TinyMCE sem plugin paste';
+      const st = await estadoTiny(tp), u = await ultimo();
       t(tag + ': toast Enviado', /^Enviado/.test(m), m);
-      t(tag + ': texto no editor, após "Máscara:", com as quebras', norm(st.txt).replace(/^Máscara:\s*/, '') === norm(texto), JSON.stringify(st.txt.slice(0, 100)));
-      t(tag + ': parágrafos/<br> (não tudo numa linha)', (st.html.match(/<p>/g) || []).length >= 5, st.html.slice(0, 160));
-      t(tag + ': modelo (ng-model) atualizado como no Ctrl+V', st.n > 0 && norm(st.modelTxt).replace(/^Máscara:\s*/, '') === norm(texto), 'n=' + st.n + ' ' + JSON.stringify(st.model.slice(-160)));
-      t(tag + ': outro editor (cabeçalho) intacto', /CABE(Ç|&Ccedil;)ALHO/.test(st.cab) && !st.cab.includes('MAMOGRAFIA'), st.cab);
-      await tp.bringToFront(); await tp.frameLocator('#laudo_ifr').locator('body').click();
-      const d2 = await sw.evaluate(tx => self.__laudosRis.enviar(tx, -1), 'Linha A\nLinha B');
-      t(tag + ': usa a API do TinyMCE (' + d2.metodo + ')', d2.ok && /^tinymce-api/.test(d2.metodo) && (paste === '1') === /colar/.test(d2.metodo), JSON.stringify(d2));
-      if (paste === '1'){
-        await sw.evaluate(() => chrome.storage.sync.set({modo: 'substituir'}));
+      t(tag + ': quebras mantidas (cada linha do laudo numa linha do editor)', JSON.stringify(semMascara(st.linhas)) === JSON.stringify(linhasW), st.linhas.length + ' linhas: ' + JSON.stringify(st.linhas.slice(0, 3)) + ' html ' + st.html.slice(0, 120));
+      t(tag + ': API do TinyMCE ' + v + ' no mundo da página (' + u.metodo + ')', new RegExp('^tinymce ' + v + '\\.').test(u.metodo || '') && u.ok, JSON.stringify(u));
+      t(tag + ': modelo (ng-model) atualizado, com as quebras', st.n > 0 && norm(st.modelTxt).replace(/^Máscara:\s*/, '') === norm(texto), 'n=' + st.n + ' ' + JSON.stringify(st.modelTxt.slice(0, 80)));
+      if (cfgName === 'filtra_p') t(tag + ': 1ª estratégia perdeu as quebras → desfeita, venceu <br> (' + (u.tentativas || []).map(x => x.estrategia + (x.quebrasOk ? '✓' : '✗')).join(', ') + ')', /insertContent <br>$/.test(u.metodo) && u.tentativas[0].quebrasOk === false, JSON.stringify(u.tentativas));
+      if (cfgName === 'padrao' || cfgName === 'mobilemed') t(tag + ': outro editor (cabeçalho) intacto', /CABE(Ç|&Ccedil;)ALHO/.test(st.cab) && !st.cab.includes('MAMOGRAFIA'), st.cab);
+      if (v === '5' && cfgName === 'mobilemed'){
+        // a causa: o método da v1.0 (colar texto puro pelo plugin paste) passa pelos handlers do OneLaudos e perde as quebras
+        const velho = await tp.evaluate(tx => { const ed = tinymce.get('laudo'); ed.setContent('<p>Máscara: </p>'); ed.selection.select(ed.getBody(), true); ed.selection.collapse(false); ed.execCommand('mceInsertClipboardContent', false, {text: tx}); return ed.getBody().querySelectorAll('p').length + ' p / ' + ed.getBody().querySelectorAll('br').length + ' br'; }, texto);
+        const lv = (await estadoTiny(tp)).linhas;
+        t('(f) causa reproduzida: colar texto puro (v1.0) no TinyMCE com os handlers do OneLaudos junta tudo (' + lv.length + ' linha(s), ' + velho + ')', lv.length < linhasW.length, lv.length + '/' + linhasW.length + ' ' + JSON.stringify(lv.slice(0, 2)));
+        // e o diagnóstico do campo nesta página
+        await tp.evaluate(() => { const ed = tinymce.get('laudo'); ed.setContent('<p>Máscara: </p>'); });
+        await tp.bringToFront(); await tp.frameLocator('#laudo_ifr').locator('body').click();
+        const op = await ctx.newPage(); await op.goto(`chrome-extension://${id}/options.html`);
+        await op.click('#diagBtn'); await op.waitForFunction(() => /\{/.test(document.getElementById('diag').value), null, {timeout: 10000});
+        const dtxt = await op.inputValue('#diag');
+        let dj = {}; try { dj = JSON.parse(dtxt.slice(dtxt.indexOf('{'))); } catch (e){}
+        const pg = (dj.paginas || []).find(x => x.tinymce) || {}, edl = pg.tinymce && pg.tinymce.editores.find(e => e.id === 'laudo') || {};
+        t('diagnóstico: TinyMCE 5.6.x, editor "laudo" escolhido, plugins (paste, fullpage), forced_root_block, ouvintes PastePreProcess', pg.tinymce && /^5\.6/.test(pg.tinymce.versao) && edl.campoEscolhido && edl.plugins.includes('paste') && edl.plugins.includes('fullpage') && edl.forced_root_block === 'p' && edl.ouvintes.PastePreProcess === true, JSON.stringify(edl.plugins) + ' ' + pg.tinymce.versao + ' ' + edl.forced_root_block + ' ' + JSON.stringify(edl.ouvintes));
+        t('diagnóstico: origem do frame, campo iframe-contenteditable e estratégia prevista', pg.origem === `http://127.0.0.1:${PORT}` && dj.campo && dj.campo.campo === 'iframe-contenteditable' && /TinyMCE 5\.6.*insertContent <p>/.test(dj.estrategiaPrevista || ''), JSON.stringify(dj.campo) + ' ' + dj.estrategiaPrevista);
+        t('diagnóstico: conversão de teste mantém <p>/<br>; último envio registrado (só métodos)', edl.conversaoDeTeste && edl.conversaoDeTeste.p.p === 4 && edl.conversaoDeTeste.br.br === 3 && dj.ultimoEnvio && /^tinymce/.test(dj.ultimoEnvio.metodo), JSON.stringify(edl.conversaoDeTeste) + ' ' + JSON.stringify(dj.ultimoEnvio).slice(0, 200));
+        const amostras = linhasW.filter(l => l.length > 12).slice(0, 6).concat(['MAMOGRAFIA', 'Máscara']);
+        t('diagnóstico: não contém texto do laudo', !amostras.some(a => dtxt.includes(a)) && dtxt.length < 20000, amostras.filter(a => dtxt.includes(a)).join(' | '));
+        t('diagnóstico: botão Copiar habilitado', await op.evaluate(() => !document.getElementById('diagCopiar').disabled));
+        await op.close();
+        await tp.evaluate(() => document.querySelectorAll('iframe').forEach(f => { try { if (f.contentDocument.querySelector('[data-laudos-ris-alvo]')) throw 0; } catch (e){ window.__marcaSobrou = true; } }));
+        t('diagnóstico: marcador removido da página', !(await tp.evaluate(() => !!window.__marcaSobrou || !!document.querySelector('[data-laudos-ris-alvo]'))));
+      }
+      if (v === '5' && cfgName === 'padrao'){
+        // formato <br>
+        await sw.evaluate(() => chrome.storage.sync.set({formato: 'br'}));
+        await tp.evaluate(() => tinymce.get('laudo').setContent('<p>Máscara: </p>'));
+        await tp.bringToFront(); await tp.frameLocator('#laudo_ifr').locator('body').click(); await tp.keyboard.press('Control+End');
+        m = await enviar(); await tp.waitForTimeout(300);
+        const sb = await estadoTiny(tp), ub = await ultimo();
+        const nbr = (sb.html.match(/<br/g) || []).length, np = (sb.html.match(/<p[\s>]/g) || []).length;
+        t('(f) formato <br>: quebras como <br> (' + nbr + ' br, ' + np + ' p) e linhas mantidas', /^Enviado/.test(m) && /<br>/.test(ub.metodo) && nbr >= linhasW.length - 1 && np <= 3 && JSON.stringify(semMascara(sb.linhas)) === JSON.stringify(linhasW), ub.metodo + ' ' + sb.html.slice(0, 160));
+        await sw.evaluate(() => chrome.storage.sync.set({formato: 'p', modo: 'substituir'}));
         await tp.bringToFront(); await tp.frameLocator('#laudo_ifr').locator('body').click();
         m = await enviar(); await tp.waitForTimeout(600);
-        const s2 = await tp.evaluate(() => ({txt: tinymce.get('laudo').getContent({format: 'text'}), cab: tinymce.get('cab').getContent()}));
-        t('(f) TinyMCE modo substituir: só o laudo no editor', norm(s2.txt) === norm(texto) && !s2.cab.includes('MAMOGRAFIA'), JSON.stringify(s2.txt.slice(0, 40)) + ' … ' + JSON.stringify(s2.txt.slice(-80)) + ' len ' + s2.txt.length + '/' + texto.length);
+        const s2 = await estadoTiny(tp), u2 = await ultimo();
+        t('(f) TinyMCE modo substituir: só o laudo no editor (setContent <p>), cabeçalho intacto', /^Enviado/.test(m) && JSON.stringify(s2.linhas) === JSON.stringify(linhasW) && /setContent <p>/.test(u2.metodo) && !s2.cab.includes('MAMOGRAFIA'), u2.metodo + ' ' + JSON.stringify(s2.linhas.slice(0, 2)));
         await sw.evaluate(() => chrome.storage.sync.set({modo: 'cursor'}));
       }
       await tp.close();
+    }
+
+    // (h) editores que limpam o HTML: a 1ª estratégia perde as quebras -> desfaz e tenta a próxima; se nenhuma serve, não insere nada
+    {
+      const sp = await ctx.newPage(); await sp.goto(RIS('sanit')); await sleep(200);
+      await sp.click('#san'); await sp.keyboard.press('End');
+      m = await enviar();
+      const sh = await sp.evaluate(() => ({h: document.getElementById('san').innerHTML, t: document.getElementById('san').innerText}));
+      const uh = await ultimo();
+      const prim = linhasW[0];
+      t('(h) editor que tira <p>: desfaz, usa <br> e mantém as quebras (' + uh.metodo + ')', /^Enviado/.test(m) && uh.metodo === 'insertHTML <br>' && norm(sh.t).replace(/^Laudo:\s*/, '') === norm(texto), m + ' ' + JSON.stringify(uh.tentativas));
+      t('(h) tentativas desfeitas: texto aparece uma vez só', sh.t.split(prim).length === 2, sh.h.slice(0, 200));
+      await sp.close();
+      const sp2 = await ctx.newPage(); await sp2.goto(RIS('sanit2')); await sleep(200);
+      await sp2.click('#san'); await sp2.keyboard.press('End');
+      m = await enviar();
+      const s2h = await sp2.evaluate(() => document.getElementById('san').innerHTML);
+      t('(h) editor que achata tudo: toast "não manteve as quebras de linha — nada foi inserido (texto copiado)…"', /^O editor do RIS \(127\.0\.0\.1\) não manteve as quebras de linha — nada foi inserido \(texto copiado\)/.test(m), m);
+      t('(h) editor que achata tudo: conteúdo original intacto (nada inserido)', s2h.trim() === 'Laudo:' || s2h.trim() === 'Laudo: ' || s2h === 'Laudo: ', JSON.stringify(s2h.slice(0, 120)));
+      t('(h) texto ficou na área de transferência', (await clip()) === texto);
+      await sp2.close();
     }
 
     // (g) CKEditor 4 em iframe
@@ -148,7 +213,7 @@ const LAUDOS = `http://localhost:${PORT}/index.html`, RIS = q => `http://127.0.0
       const d3 = await sw.evaluate(tx => self.__laudosRis.enviar(tx, -1), texto);
       await cp.waitForTimeout(300);
       const ck = await cp.evaluate(() => ({txt: CKEDITOR.instances.laudo.editable().$.innerText, data: CKEDITOR.instances.laudo.getData(), ch: window.__changes}));
-      t('(g) CKEditor 4: usa a API do editor (' + d3.metodo + ')', d3.ok && d3.metodo === 'ckeditor4-api', JSON.stringify(d3));
+      t('(g) CKEditor 4: usa a API do editor (' + d3.metodo + ')', d3.ok && /^ckeditor 4\.22\.1.*: insertHtml <p>$/.test(d3.metodo), JSON.stringify(d3));
       t('(g) CKEditor 4: texto com quebras após "Máscara:", getData() atualizado, evento change', norm(ck.txt).replace(/^Máscara:\s*/, '') === norm(texto) && /MAMOGRAFIA/.test(ck.data) && ck.ch > 0, JSON.stringify(ck.txt.slice(0, 80)) + ' ch=' + ck.ch);
       await cp.close();
     }
@@ -203,7 +268,10 @@ const LAUDOS = `http://localhost:${PORT}/index.html`, RIS = q => `http://127.0.0
     await op.waitForSelector('#lista li');
     const lst = await op.$$eval('#lista code', a => a.map(x => x.textContent));
     t('opções: lista mostra os padrões do manifest', JSON.stringify(lst) === JSON.stringify(['http://127.0.0.1/*', 'http://127.0.0.2/*']), JSON.stringify(lst));
-    t('opções: padrão = inserir no cursor e focar ligado', await op.evaluate(() => document.querySelector('input[value=cursor]').checked && document.getElementById('focar').checked));
+    t('opções: padrão = inserir no cursor, focar ligado, formato parágrafos', await op.evaluate(() => document.querySelector('input[value=cursor]').checked && document.getElementById('focar').checked && document.querySelector('input[name=formato][value=p]').checked));
+    await op.check('input[name=formato][value=br]'); await sleep(150);
+    t('opções: salva formato <br>', (await sw.evaluate(() => chrome.storage.sync.get('formato'))).formato === 'br');
+    await op.check('input[name=formato][value=p]'); await sleep(150);
     await op.check('input[value=substituir]'); await op.uncheck('#focar'); await sleep(200);
     const st = await sw.evaluate(() => chrome.storage.sync.get(null));
     t('opções: salva modo e foco', st.modo === 'substituir' && st.focar === false, JSON.stringify(st));
