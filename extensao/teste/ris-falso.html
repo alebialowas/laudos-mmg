@@ -24,6 +24,13 @@ if (has('rich')){
   r.addEventListener('paste', e => { e.preventDefault(); window.__pastes++; const t = e.clipboardData.getData('text/plain');
     r.innerHTML = (r.innerText.trim() ? r.innerHTML : '') + t.split('\n').map(l => '<p>' + (l ? l.replace(/&/g, '&amp;').replace(/</g, '&lt;') : '<br>') + '</p>').join(''); });
 }
+// (h) editores que "limpam" o HTML a cada input: sanit tira <p>/<div> (mantém <br>); sanit2 tira <p>, <div> e <br> (achata tudo)
+for (const k of ['sanit', 'sanit2']) if (only === k){
+  A.insertAdjacentHTML('beforeend', '<p>(h) editor que limpa o HTML: ' + k + '</p><div class="box" id="san" contenteditable="true">Laudo: </div>');
+  const el = document.getElementById('san'), re = k === 'sanit' ? /<\/?(p|div)(\s[^>]*)?>/g : /<\/?(p|div|br)(\s[^>]*)?>/g;
+  window.__inputs = 0;
+  el.addEventListener('input', () => { window.__inputs++; const h = el.innerHTML, n = h.replace(re, ' '); if (n !== h) el.innerHTML = n; });
+}
 if (has('x')) A.insertAdjacentHTML('beforeend', '<p>(e) iframe de outra origem</p><iframe id="xf" src="http://127.0.0.2:' + location.port + '/extensao/teste/ris-interno.html"></iframe>');
 </script>
 </body></html>
