@@ -146,7 +146,7 @@ EXP.variants.forEach(([name, recipe]) => {
 {
   const A = boot(); const L0 = A.R().split('\n'), i0 = L0.indexOf('Ausência de nódulos.');
   A.side('D'); A.btn('nod-circ'); const L1 = A.R().split('\n');
-  t('BI-RADS: nódulo substitui "Ausência de nódulos." na mesma linha', !L1.includes('Ausência de nódulos.') && /^Nódulo oval/.test(L1[i0]) && L1.length === L0.length);
+  t('BI-RADS: nódulo substitui "Ausência de nódulos." na mesma linha', !L1.includes('Ausência de nódulos.') && /^Nódulo oval/.test(L1[i0]) && L1.findIndex(l => l.startsWith('Avaliação')) === L0.findIndex(l => l.startsWith('Avaliação')));
   A.click('#itemsSec [data-del]');
   t('remover o achado devolve a frase normal', A.R() === BR_NORMAL);
   A.btn('calcs-pleo'); const L2 = A.R().split('\n'), i1 = L0.indexOf('Ausência de calcificações suspeitas.');
@@ -191,19 +191,17 @@ EXP.variants.forEach(([name, recipe]) => {
   S.btn('ti-pa'); t('magnificação sem frase de US quando nenhuma é densa', /Sugere-se magnificação\.\n\nLaudo estruturado/.test(S.R()));
 }
 
-/* ---------- 9. sugestão de categoria (não troca sozinha) ---------- */
+/* ---------- 9. categoria automática pelos achados (com trava manual) ---------- */
 {
   const S = boot(); S.prof('siscan'); S.side('D'); S.btn('ac-nodi');
-  t('SISCAN: nódulo irregular sugere 4 (★) sem trocar a categoria', S.d.querySelector('[data-cls="D:4"]').classList.contains('sug') && S.d.querySelector('[data-cls="D:2"]').classList.contains('on') && /Mama direita: Categoria BI-RADS 2/.test(S.R()));
-  t('SISCAN: botão Aplicar sugestão habilitado', !S.d.getElementById('applySug').disabled);
-  S.apply(); t('Aplicar sugestão → Categoria 4 + Citopatológico / Histopatológico', /Mama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação: +Citopatológico \/ Histopatológico/.test(S.R()));
-  S.cls('D', '5'); t('clique manual na categoria 5', /Mama direita: Categoria BI-RADS 5 - Achados mamográficos altamente suspeitos/.test(S.R()));
+  t('SISCAN: nódulo irregular → categoria 4 automática + Citopatológico / Histopatológico', /Mama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação: +Citopatológico \/ Histopatológico/.test(S.R()) && S.d.querySelector('[data-cls="D:4"]').classList.contains('on') && S.d.querySelector('[data-cls="D:4"]').classList.contains('sug'));
+  t('SISCAN: indicador "auto" e sem botão Aplicar sugestão', S.d.querySelector('[data-st="D"]').textContent === 'auto' && !S.d.getElementById('applySug') && !/Aplicar sugestão/.test(S.d.body.textContent));
+  S.cls('D', '5'); t('clique manual na categoria 5 → "manual" + ↺ automático + aviso de divergência', /Mama direita: Categoria BI-RADS 5 - Achados mamográficos altamente suspeitos/.test(S.R()) && /manual/.test(S.d.querySelector('[data-st="D"]').textContent) && !!S.d.querySelector('[data-auto="D"]') && /automática seria 4/.test(S.d.querySelector('[data-div="D"]').textContent));
   const A = boot(); A.side('E'); A.btn('calcs-pleo');
-  t('BI-RADS: calcificações finas pleomórficas sugerem 4B (sem trocar)', A.d.querySelector('[data-cls="E:4B"]').classList.contains('sug') && /Avaliação: BI-RADS® 1 – Negativo\./.test(A.R()));
-  A.apply(); t('BI-RADS: aplicar → conclusão por mama + global', /Mama direita: BI-RADS® 1 – Negativo\.\nMama esquerda: BI-RADS® 4B – Moderada suspeita de malignidade\.\nAvaliação global: BI-RADS® 4B\./.test(A.R()) && /Mama esquerda: diagnóstico tecidual \(biópsia\)\./.test(A.R()));
-  A.cls('D', '3'); t('BI-RADS: recomendação por mama para categoria 3', /Mama direita: controle mamográfico de curto intervalo \(6 meses\)/.test(A.R()));
+  t('BI-RADS: calcificações finas pleomórficas → 4B automático, conclusão por mama + global', /Mama direita: BI-RADS® 1 – Negativo\.\nMama esquerda: BI-RADS® 4B – Moderada suspeita de malignidade\.\nAvaliação global: BI-RADS® 4B\./.test(A.R()) && /Mama esquerda: diagnóstico tecidual \(biópsia\)\./.test(A.R()));
+  A.cls('D', '3'); t('BI-RADS: recomendação por mama para categoria 3 (manual)', /Mama direita: controle mamográfico de curto intervalo \(6 meses\)/.test(A.R()));
   A.reset(); A.side('D'); A.btn('nod-livre'); A.field('margem', 'espiculadas');
-  t('BI-RADS: "montar" nódulo espiculado sugere 4C', A.d.querySelector('[data-cls="D:4C"]').classList.contains('sug'));
+  t('BI-RADS: "montar" nódulo espiculado → 4C automático (campo recalcula)', A.d.querySelector('[data-cls="D:4C"]').classList.contains('on') && /BI-RADS® 4C/.test(A.R()));
 }
 
 /* ---------- 10. BI-RADS 1 no SISCAN ---------- */
@@ -212,7 +210,7 @@ EXP.variants.forEach(([name, recipe]) => {
   t('BI-RADS 1 (Bil): sem linha "Achados benignos"', !/Achados benignos/.test(S.R()));
   t('BI-RADS 1 (Bil): categoria 1 + Mamografia em até 2 anos nas duas mamas', (S.R().match(/Categoria BI-RADS 1 - Sem achados mamográficos\nRecomendação: +Mamografia em até 2 anos/g) || []).length === 2);
   const S2 = boot(); S2.prof('siscan'); S2.side('D'); S2.btn('ac-af'); S2.side('B'); S2.btn('bi1');
-  t('BI-RADS 1 numa mama com achado: remove benignos mas mantém categoria', /Mama direita: Categoria BI-RADS 2/.test(S2.R()) && /Mama esquerda: Categoria BI-RADS 1/.test(S2.R()) && !/Achados benignos/.test(S2.R()));
+  t('BI-RADS 1 numa mama com achado: remove benignos; categoria pelo achado (assimetria → 0)', /Mama direita: Categoria BI-RADS 0/.test(S2.R()) && /Mama esquerda: Categoria BI-RADS 1/.test(S2.R()) && !/Achados benignos/.test(S2.R()));
   S.side('D'); S.btn('be-lin'); t('benigno de volta → linha recriada sem vírgula inicial', /Achados benignos: Linfonodo intramamário\n/.test(S.R()) && S.d.querySelector('[data-cls="D:2"]').classList.contains('sug'));
 }
 
@@ -253,18 +251,17 @@ EXP.variants.forEach(([name, recipe]) => {
   S.sc('ac-af', 'E'); S.sc('ac-den', 'E'); S.sc('be-lin', 'E');
   const e = block('E');
   t('achados na esquerda ficam no bloco da esquerda', e[3] === 'Assimetria focal: Localização: QSL' && e[4] === 'Área densa: Localização: QSL' && /Achados benignos: Calcificações tipicamente benignas, Linfonodo intramamário/.test(e.join('\n')) && !block('D').some(l => /Assimetria|Área densa/.test(l)), e.join(' | '));
-  t('sugestão com vários achados: D = 4 (irregular + micro), E = 0', S.d.querySelector('[data-cls="D:4"]').classList.contains('sug') && S.d.querySelector('[data-cls="E:0"]').classList.contains('sug') && /Mama direita: Categoria BI-RADS 2/.test(R()));
-  S.apply(); t('aplicar sugestão nas duas mamas', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && /Mama esquerda: Categoria BI-RADS 0 - /.test(R()));
+  t('vários achados → maior gravidade, automática nas duas mamas: D = 4 (irregular + micro), E = 0', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && /Mama esquerda: Categoria BI-RADS 0 - /.test(R()));
   t('micro liga magnificação + US (mama densa)', /Sugere-se magnificação\.\nA ultrassonografia/.test(R()));
   const full = R();
   // remover o achado do meio (2º nódulo da direita)
   const dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[1].click();
   b = block('D');
   t('remover achado do meio: sobra 1º nódulo e micro, campos preservados', b[3].startsWith('Nódulo: Localização: QSL Tamanho (em mm) 8') && b[5].startsWith('Microcalcificações:') && !/QIM Tamanho \(em mm\) 22/.test(R()), b.join(' | '));
-  t('remover não troca a categoria sozinho (★ muda para 0: nódulo regular + micro)', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && S.d.querySelector('[data-cls="D:0"]').classList.contains('sug'));
+  t('remover achado recalcula: D cai de 4 para 0 (nódulo regular + micro; 0 > 3)', /Mama direita: Categoria BI-RADS 0 - /.test(R()) && S.d.querySelector('[data-cls="D:0"]').classList.contains('on'));
   S.undo(); t('Desfazer devolve o achado removido no mesmo lugar, com os campos', R() === full);
   S.undo(); S.undo(); S.undo(); S.undo();
-  t('Desfazer em sequência volta passo a passo', !/Linfonodo intramamário/.test(R()) && !/Área densa/.test(R()) && !/Assimetria focal/.test(R()) && /Mama direita: Categoria BI-RADS 2/.test(R()));
+  t('Desfazer em sequência volta passo a passo', !/Linfonodo intramamário/.test(R()) && !/Área densa/.test(R()) && !/Assimetria focal/.test(R()) && /Mama direita: Categoria BI-RADS 4/.test(R()) && /Mama esquerda: Categoria BI-RADS 2/.test(R()));
   S.reset(); t('Resetar volta à máscara normal (B2 densa)', same(R(), EXP.expected['B2 densa']));
   // duas mamas + próteses + exame unilateral
   S.btn('ni-8'); S.sc('be-cir', 'D'); S.sc('be-imp', 'D'); S.sc('be-cir', 'E'); S.sc('be-imp', 'E');
@@ -326,6 +323,60 @@ EXP.variants.forEach(([name, recipe]) => {
   const c2 = card();
   t('BI-RADS só esquerda: D e Bil desabilitados no achado', c2.querySelector('[data-lat="D"]').disabled && c2.querySelector('[data-lat="B"]').disabled && !c2.querySelector('[data-lat="E"]').disabled);
   t('BI-RADS: sem erros de JS na lateralidade', A.errs.length === 0, A.errs.join('; '));
+}
+
+/* ---------- 12d. Categoria automática + trava manual + voltar ao automático (dois perfis) ---------- */
+{
+  t('receitas das 18 máscaras sem passo manual de categoria (sem apply/cls)', EXP.variants.every(([n, r]) => r.every(st => st[0] !== 'apply' && st[0] !== 'cls')));
+  const S = boot(); S.prof('siscan'); const R = S.R, q = x => S.d.querySelector(x);
+  const cat = x => (R().match(new RegExp('^' + (x === 'D' ? 'Mama direita' : 'Mama esquerda') + ': Categoria BI-RADS (\\d)', 'm')) || [])[1];
+  const stt = x => q('[data-st="' + x + '"]').textContent;
+  t('SISCAN base: D 2 / E 2 automáticas', cat('D') === '2' && cat('E') === '2' && stt('D') === 'auto' && stt('E') === 'auto');
+  S.sc('ac-nod', 'D'); t('SISCAN inserir nódulo regular → D 0 automático', cat('D') === '0' && cat('E') === '2');
+  S.sc('ac-nodi', 'D'); t('SISCAN + nódulo irregular → D 4 (maior gravidade: 4 > 0)', cat('D') === '4');
+  S.sc('ac-mc', 'D'); t('SISCAN + micro → D continua 4 e liga magnificação', cat('D') === '4' && /Sugere-se magnificação/.test(R()));
+  let dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[1].click();
+  t('SISCAN remover o irregular → D recalcula para 0 (0 > 3)', cat('D') === '0');
+  dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[0].click();
+  t('SISCAN remover o nódulo → sobra micro → D 3', cat('D') === '3');
+  S.sc('ac-nodi', 'D'); q('[data-mama="D"] .item [data-lat="E"]').click();
+  t('SISCAN mudar lado do irregular D→E → D 3, E 4', cat('D') === '3' && cat('E') === '4');
+  q('[data-mama="E"] .item [data-lat="B"]').click(); t('SISCAN irregular em Bil → D 4, E 4', cat('D') === '4' && cat('E') === '4');
+  S.cls('D', '2'); t('SISCAN override manual D=2 → indicador manual + ↺', cat('D') === '2' && /manual/.test(stt('D')) && !!q('[data-auto="D"]') && /automática seria 4/.test(q('[data-div="D"]').textContent));
+  S.sc('ac-nod', 'D'); S.sc('ac-dis', 'E');
+  t('SISCAN override persiste após novo achado; a outra mama segue automática', cat('D') === '2' && cat('E') === '4' && stt('E') === 'auto');
+  const rMan = R();
+  q('[data-auto="D"]').click(); t('SISCAN ↺ automático → D volta a 4, indicador auto, sem aviso', cat('D') === '4' && stt('D') === 'auto' && !q('[data-div="D"]'));
+  S.undo(); t('SISCAN Desfazer do ↺ volta ao manual 2', R() === rMan && /manual/.test(stt('D')));
+  S.cls('E', '5'); S.click('#applySug'); t('SISCAN "Todas ao automático" (Alt+S) solta as duas mamas', cat('D') === '4' && cat('E') === '4' && !q('#applySug'));
+  // edição manual no texto da linha de classificação
+  S.reset(); const ta = S.d.getElementById('report');
+  ta.value = ta.value.replace(/^Mama direita: Categoria BI-RADS 2 - .*$/m, 'Mama direita: Categoria BI-RADS 3 - (editado no texto)'); ta.dispatchEvent(new S.w.Event('input', {bubbles: true}));
+  S.sc('ac-nodi', 'D'); S.sc('ac-nodi', 'E');
+  t('SISCAN edição da linha de classificação no texto é respeitada (D travada "manual (texto)"), E segue automática', /^Mama direita: Categoria BI-RADS 3 - \(editado no texto\)$/m.test(R()) && /manual \(texto\)/.test(stt('D')) && cat('E') === '4' && /Nódulo: .*irregular/.test(R()));
+  S.reset(); S.click('#clearBtn'); S.sc('ac-nodi', 'D'); t('SISCAN depois de Limpar não trava: D 4 automático', stt('D') === 'auto' && stt('E') === 'auto');
+  t('SISCAN: sem erros de JS (automático)', S.errs.length === 0, S.errs.join('; '));
+
+  // BI-RADS
+  const A = boot(), BR = A.R, Q = x => A.d.querySelector(x), st2 = x => Q('[data-st="' + x + '"]').textContent;
+  const bc = x => { const m = BR().match(new RegExp('^' + (x === 'D' ? 'Mama direita' : 'Mama esquerda') + ': BI-RADS® (\\w+)', 'm')); if (m) return m[1]; const g = BR().match(/^Avaliação: BI-RADS® (\w+)/m); return g ? g[1] : null; };
+  t('BI-RADS base: 1 automático nas duas mamas', bc('D') === '1' && bc('E') === '1' && st2('D') === 'auto');
+  A.side('D'); A.btn('calcb-esparsas'); t('BI-RADS benigno na D → D 2 (exame benigno numa linha)', bc('D') === '2' && /^Avaliação: BI-RADS® 2 – Benigno\.$/m.test(BR()));
+  A.btn('calcs-pleo'); t('BI-RADS + calcificação pleomórfica → D 4B (4B > 2), E 1', bc('D') === '4B' && bc('E') === '1');
+  A.btn('nod-espic'); t('BI-RADS + nódulo espiculado → D 5 (maior gravidade)', bc('D') === '5');
+  const card = bid => [...A.d.querySelectorAll('#itemsSec .item')].find(c => c.querySelector('.ih').textContent.includes(bid));
+  card('Irregular espiculado').querySelector('[data-del]').click(); t('BI-RADS remover o espiculado → D volta a 4B', bc('D') === '4B');
+  card('Finas pleomórficas').querySelector('[data-lat="E"]').click(); t('BI-RADS mudar lado D→E → D 2, E 4B', bc('D') === '2' && bc('E') === '4B');
+  A.cls('E', '3'); A.side('E'); A.btn('nod-espic');
+  t('BI-RADS override manual E=3 persiste após novo achado (aviso "automática seria 5")', bc('E') === '3' && /manual/.test(st2('E')) && /automática seria 5/.test(Q('[data-div="E"]').textContent));
+  const bMan = BR();
+  Q('[data-auto="E"]').click(); t('BI-RADS ↺ automático → E 5', bc('E') === '5' && st2('E') === 'auto');
+  A.undo(); t('BI-RADS Desfazer do ↺ volta ao manual 3', BR() === bMan);
+  A.reset(); const tb = A.d.getElementById('report');
+  tb.value = tb.value.replace('Avaliação: BI-RADS® 1 – Negativo.', 'Avaliação: BI-RADS® 1 – Negativo (texto meu).'); tb.dispatchEvent(new A.w.Event('input', {bubbles: true}));
+  A.side('D'); A.btn('calcs-pleo');
+  t('BI-RADS edição da linha "Avaliação" no texto é respeitada (mamas travadas)', /Avaliação: BI-RADS® 1 – Negativo \(texto meu\)\./.test(BR()) && /manual \(texto\)/.test(st2('D')) && /Calcificações finas pleomórficas/.test(BR()));
+  t('BI-RADS: sem erros de JS (automático)', A.errs.length === 0, A.errs.join('; '));
 }
 
 /* ---------- 13. Copiar para o RIS ---------- */
