@@ -169,6 +169,7 @@
   .items{display:flex; flex-direction:column; gap:7px;}
   .item{border:1px solid var(--border); border-left:4px solid var(--alt); border-radius:8px; padding:7px 9px; background:var(--panel2);}
   .item .ih{display:flex; gap:8px; align-items:center; font-size:.82rem; font-weight:650;}
+  .item .ih .lat{display:inline-flex; margin-left:8px; border:1px solid var(--border); border-radius:6px; overflow:hidden;} .item .ih .lat button{border:0; background:transparent; color:inherit; font:inherit; font-size:.7rem; font-weight:600; padding:1px 7px; cursor:pointer;} .item .ih .lat button+button{border-left:1px solid var(--border);} .item .ih .lat button.on{background:var(--accent); color:#fff;} .item .ih .lat button:disabled{opacity:.35; cursor:not-allowed;}
   .item .ih .sd{font-size:.68rem; border:1px solid currentColor; border-radius:5px; padding:0 4px; opacity:.75;}
   .item .ih .x{margin-left:auto; background:transparent; border:none; color:var(--danger); cursor:pointer; font-size:.95rem;}
   .item .fl{display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:6px;}
@@ -190,7 +191,7 @@
   <div class="tb-group"><label>Perfil</label><div class="seg prof-seg" id="profSeg"><button data-v="birads" title="ACR BI-RADS® v2025 (“6ª edição”)">BI-RADS v2025</button><button data-v="siscan" title="SISCAN / SISMAMA — máscaras OneLaudos">SISCAN</button></div></div>
   <div class="examname" id="examName"></div>
   <div class="spacer"></div>
-  <div class="tb-group" id="sideGroup"><label>Lado do achado</label><div class="seg big" id="sideSeg"><button data-v="D" title="Mama direita (Alt+D)">D</button><button data-v="E" title="Mama esquerda (Alt+E)">E</button><button data-v="B" title="Bilateral (Alt+B)">Bil</button></div></div>
+  <div class="tb-group" id="sideGroup"><label title="Lado padrão para novos achados; cada achado inserido tem seu próprio seletor D / E / Bil">Lado (novos achados)</label><div class="seg big" id="sideSeg"><button data-v="D" title="Mama direita (Alt+D)">D</button><button data-v="E" title="Mama esquerda (Alt+E)">E</button><button data-v="B" title="Bilateral (Alt+B)">Bil</button></div></div>
   <button class="iconbtn" id="fontBtn" title="Tamanho da fonte">A±</button>
   <button class="iconbtn" id="themeBtn" title="Tema claro/escuro">◐</button>
   <button class="iconbtn" id="helpBtn" title="Ajuda e atalhos (?)">?</button>
@@ -232,7 +233,7 @@
 
 <div class="modal-bg" id="helpModal"><div class="modal">
   <h3>Como usar</h3>
-  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>conclusão</b> é por mama: o botão com ★ é a categoria <b>sugerida</b> pelos achados. Ela só muda quando você clica nela ou em “Aplicar sugestão”. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas.</p>
+  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>conclusão</b> é por mama: o botão com ★ é a categoria <b>sugerida</b> pelos achados. Ela só muda quando você clica nela ou em “Aplicar sugestão”. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas. Cada achado inserido tem seu seletor de lateralidade <b>D / E / Bil</b>: ao trocar, o achado muda de mama no laudo e a sugestão de categoria se recalcula (o lado do topo vale só para novos achados).</p>
   <table>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar laudo (texto limpo para o RIS)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>E</kbd> / <kbd>B</kbd></td><td>Lado direito / esquerdo / bilateral</td></tr>
@@ -429,7 +430,7 @@ function act(id, sdo){
       case 'exame': s.exame = b.val; s.nimg = b.val === 'BIL' ? '4' : '2'; break;
       case 'nimg': s.nimg = b.val; break;
       case 'pele': case 'tipo': case 'linf': T.forEach(x => s.sd[x][b.op] = b.val); break;
-      case 'achado': T.forEach(x => { const a = s.sd[x].ach; a.push({u: uid(), t: b.val, f: Object.assign(clone(SC.ach[b.val].f), b.f || {})}); a.sort((p, q) => SC_ORD.indexOf(p.t) - SC_ORD.indexOf(q.t)); }); if (b.val === 'mc' && T.length) s.mag = true; break;
+      case 'achado': { const nu = uid(); T.forEach(x => { const a = s.sd[x].ach; a.push({u: nu, t: b.val, f: Object.assign(clone(SC.ach[b.val].f), b.f || {})}); a.sort((p, q) => SC_ORD.indexOf(p.t) - SC_ORD.indexOf(q.t)); }); if (b.val === 'mc' && T.length) s.mag = true; break; }
       case 'ben': { const all = T.length && T.every(x => s.sd[x].ben.includes(b.val));
         T.forEach(x => { const a = s.sd[x].ben; if (all) a.splice(a.indexOf(b.val), 1); else if (!a.includes(b.val)) a.push(b.val); }); break; }
       case 'bi1': T.forEach(x => { s.sd[x].ben = []; if (!s.sd[x].ach.length) s.cls[x] = '1'; else toast(NOMEL[x] + ' tem achado: categoria mantida'); }); break;
@@ -443,7 +444,7 @@ function act(id, sdo){
     case 'tec': s.tec = b.text; break;
     case 'toggle': s[b.text] = !s[b.text]; break;
     case 'dens': s.dens = b.text; break;
-    case 'exame': s.exame = b.text; s.items.forEach(i => { if (i.side && i.side !== 'B' && b.text !== 'BIL' && i.side !== b.text) i.side = b.text; }); break;
+    case 'exame': s.exame = b.text; s.items.forEach(i => { if (i.side && b.text !== 'BIL' && i.side !== b.text && (i.side !== 'B' || BTN.birads[i.bid].lado || i.parent)) i.side = b.text; }); break;
     case 'extra': { const i = s.extras.findIndex(e => e.bid === b.id); if (i >= 0) s.extras.splice(i, 1); else s.extras.push({u: uid(), bid: b.id, f: clone(b.f || {})}); break; }
     case 'sec': { const par = s.items.slice().reverse().find(i => ['nod', 'calc', 'assim'].includes(BTN.birads[i.bid].slot) && BTN.birads[i.bid].mode === 'rep');
       if (!par){ toast('Insira antes um achado primário (nódulo, calcificação ou assimetria)'); return false; }
@@ -459,6 +460,23 @@ function act(id, sdo){
       });
     }
   }
+  return true;
+}
+/* lateralidade própria de cada achado (D / E / Bil) */
+function latOf(u){ const s = st(); if (prof === 'birads'){ const it = s.items.find(i => i.u === u); return it ? it.side : null; }
+  const ss = scSides(s), D = ss.includes('D') && s.sd.D.ach.some(a => a.u === u), E = ss.includes('E') && s.sd.E.ach.some(a => a.u === u); return D && E ? 'B' : D ? 'D' : E ? 'E' : null; }
+function setLat(u, v){
+  const s = st(), ss = PROF[prof].sides(s);
+  if (v === 'B' ? ss.length < 2 : !ss.includes(v)){ toast('A ' + MAMA[v] + ' não foi radiografada neste exame'); return false; }
+  if (latOf(u) === v) return false;
+  if (prof === 'birads'){
+    const it = s.items.find(i => i.u === u); if (!it) return false; const b = BTN.birads[it.bid];
+    if (!b.split && s.items.some(i => i !== it && i.bid === it.bid && (i.side === v || v === 'B' || i.side === 'B'))){ toast('Este achado já está inserido nesse lado'); return false; }
+    it.side = v; s.items.forEach(i => { if (i.parent === u) i.side = v; }); return true;
+  }
+  const a = findItem(u); if (!a) return false; const keep = {u, t: a.t, f: clone(a.f)};
+  removeItem(u);
+  (v === 'B' ? ['D', 'E'] : [v]).forEach(x => { const L = s.sd[x].ach; L.push(clone(keep)); L.sort((p, q) => SC_ORD.indexOf(p.t) - SC_ORD.indexOf(q.t)); });
   return true;
 }
 function setCls(sd, c){ expand(sd === 'B' ? ['B'] : [sd]).forEach(x => st().cls[x] = c); }
@@ -519,7 +537,7 @@ function refresh(full){
   else { const m = merge3(lastR, next, ta.value); if (m === null){ ta.value = next; toast('Edição manual não pôde ser mantida neste ponto (Desfazer recupera)'); } else ta.value = m; }
   lastR = next; renderUI(); updStatus();
 }
-function doAction(fn, full){ pushUndo(); const ok = fn(); if (ok === false){ undo.pop(); updUndo(); return; } refresh(full); }
+function doAction(fn, full){ fieldUndo = null; pushUndo(); const ok = fn(); if (ok === false){ undo.pop(); updUndo(); return; } refresh(full); }
 function updStatus(){
   const s = st(), edited = ta.value !== lastR;
   $('statePill').textContent = edited ? 'editado à mão' : (s.variant || 'montado');
@@ -582,8 +600,13 @@ function fieldHtml(it, k, sel){
   if (k === 'quad' && prof === 'birads'){ const q = quadOf(it); if (q && q.auto) h += '<span class="auto">auto pela hora: ' + q.c + '</span>'; }
   return h + '</div>';
 }
+function latSel(u, cur){
+  const ss = PROF[prof].sides(st());
+  return '<span class="lat" data-latu="' + u + '" title="Lateralidade deste achado">' + ['D', 'E', 'B'].map(v => '<button type="button" data-lat="' + v + '" data-u-lat="' + u + '"' + (cur === v ? ' class="on"' : '') +
+    ((v === 'B' ? ss.length < 2 : !ss.includes(v)) ? ' disabled' : '') + ' title="' + {D: 'Mama direita', E: 'Mama esquerda', B: 'Bilateral (ambas as mamas)'}[v] + '">' + {D: 'D', E: 'E', B: 'Bil'}[v] + '</button>').join('') + '</span>';
+}
 function itemCard(it, title, sideLbl, fields, sel){
-  return '<div class="item" data-item="' + it.u + '"><div class="ih">' + esc(title) + (sideLbl ? '<span class="sd">' + sideLbl + '</span>' : '') +
+  return '<div class="item" data-item="' + it.u + '"><div class="ih">' + esc(title) + (sideLbl && sideLbl.lat ? latSel(it.u, sideLbl.lat) : sideLbl ? '<span class="sd">' + sideLbl + '</span>' : '') +
     '<button type="button" class="x" data-del="' + it.u + '" title="Remover este achado (volta a frase normal)">✕</button></div>' +
     (fields.length ? '<div class="fl">' + fields.map(k => fieldHtml(it, k, sel)).join('') + '</div>' : '') + '</div>';
 }
@@ -591,7 +614,7 @@ function renderItems(){
   const s = st(), cards = [];
   if (prof === 'birads'){
     [s.ind, s.comp].forEach(it => { const b = BTN.birads[it.bid]; if ((b.fields || []).length) cards.push(itemCard(it, b.title, '', b.fields, BR.sel).replace(/<button type="button" class="x"[^>]*>✕<\/button>/, '')); });
-    s.items.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, (b.mode === 'sec' ? '↳ ' : '') + b.title, it.side ? {D: 'D', E: 'E', B: 'Bil'}[it.side] : '', b.fields || [], BR.sel)); });
+    s.items.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, (b.mode === 'sec' ? '↳ ' : '') + b.title, b.lado && b.mode !== 'sec' && it.side ? {lat: it.side} : it.side && b.lado ? {D: 'D', E: 'E', B: 'Bil'}[it.side] : '', b.fields || [], BR.sel)); });
     s.extras.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, b.title, '', b.fields || [], BR.sel)); });
   }
   $('itemsSec').innerHTML = cards.length ? '<div class="card sec find"><div class="sec-h"><span class="tt">Achados inseridos</span><span class="src">campos atualizam o laudo ao vivo · ✕ remove</span></div><div class="sec-b"><div class="items">' + cards.join('') + '</div></div></div>' : '';
@@ -614,7 +637,7 @@ function renderScMask(){
     const d = s.sd[x], cnt = {};
     const items = d.ach.map(a => { cnt[a.t] = (cnt[a.t] || 0) + 1; const n = d.ach.filter(q => q.t === a.t).length > 1 ? ' ' + cnt[a.t] : '';
       const keys = Object.keys(SC.ach[a.t].f).filter(k => k !== 'us' || a.f.fez_us === 'Sim');
-      return itemCard(a, SC.ach[a.t].nome + n, '', keys, SC.sel); }).join('');
+      return itemCard(a, SC.ach[a.t].nome + n, {lat: latOf(a.u)}, keys, SC.sel); }).join('');
     html.push('<div class="card sec find mask-side ' + x.toLowerCase() + '" data-mama="' + x + '"><div class="sec-h"><span class="tt">' + NOME[x] + '</span><span class="pill info">' + (d.ach.length ? d.ach.length + ' achado' + (d.ach.length > 1 ? 's' : '') : 'sem achados') + '</span><span class="src">categoria ' + s.cls[x] + ' · ★ ' + scSug(s, x) + '</span></div><div class="sec-b">' +
       row('Pele', scChips(G.pele, x)) + row('Tipo de mama', scChips(G.tipo, x)) +
       row('Achados', scChips(G.achados, x) + (items ? '<div class="items">' + items + '</div>' : '')) +
@@ -663,8 +686,9 @@ function renderUI(){
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-b],[data-cls],[data-var],[data-del],#applySug'); if (!t) return;
-  if (t.dataset.b) doAction(() => act(t.dataset.b, t.dataset.sd));
+  const t = e.target.closest('[data-b],[data-cls],[data-var],[data-del],[data-lat],#applySug'); if (!t) return;
+  if (t.dataset.lat){ if (!t.disabled) doAction(() => setLat(+t.dataset.uLat, t.dataset.lat)); }
+  else if (t.dataset.b) doAction(() => act(t.dataset.b, t.dataset.sd));
   else if (t.dataset.cls){ const [x, c] = t.dataset.cls.split(':'); doAction(() => { st().cls[x] = c; }); }
   else if (t.dataset.var) loadVariant(+t.dataset.var);
   else if (t.dataset.del) doAction(() => removeItem(+t.dataset.del));
@@ -676,7 +700,9 @@ function onField(e){
   if (!n.dataset.u) return;
   const it = findItem(+n.dataset.u); if (!it) return;
   if (fieldUndo !== n.dataset.u + n.dataset.k){ pushUndo(); fieldUndo = n.dataset.u + n.dataset.k; }
-  it.f[n.dataset.k] = n.value; refresh();
+  if (prof === 'siscan') ['D', 'E'].forEach(x => st().sd[x].ach.forEach(a => { if (a.u === +n.dataset.u) a.f[n.dataset.k] = n.value; }));
+  else it.f[n.dataset.k] = n.value;
+  refresh();
 }
 document.addEventListener('input', e => { if (e.target.closest('#itemsSec,#conclSec,#sections')) onField(e); });
 document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.closest('#itemsSec,#conclSec,#sections')) onField(e); });

@@ -274,6 +274,60 @@ EXP.variants.forEach(([name, recipe]) => {
   S.sc('li-a', 'E'); S.sc('ti-a', 'E'); t('linfonodos aumentados + adiposa (sem Obs US)', /Linfonodos axilares: Aumentados/.test(R()) && !/ultrassonografia deve ser/.test(R()));
 }
 
+/* ---------- 12c. Lateralidade própria de cada achado (D / E / Bil) ---------- */
+{
+  // SISCAN
+  const S = boot(); S.prof('siscan'); const R = S.R, q = x => S.d.querySelector(x);
+  const block = x => { const L = R().split('\n'), i = L.indexOf(NOMEM[x] + ' :'), j = L.indexOf('', i); return L.slice(i, j).join('\n'); };
+  const lat = (card, v) => { const n = card.querySelector('[data-lat="' + v + '"]'); if (!n) throw new Error('sem seletor ' + v); n.click(); };
+  const sug = (x, c) => q('[data-cls="' + x + ':' + c + '"]').classList.contains('sug');
+  S.sc('ac-nodi', 'D'); S.field('tam', '15', 0, '[data-mama="D"]');
+  const r0 = R();
+  t('SISCAN: cada achado tem seletor D / E / Bil (D marcado)', q('[data-mama="D"] .item .lat [data-lat="D"]').classList.contains('on') && !!q('[data-mama="D"] .item [data-lat="B"]'));
+  lat(q('[data-mama="D"] .item'), 'E'); const r1 = R();
+  t('SISCAN D→E: achado sai do bloco direito e entra no esquerdo, com os campos', !/Nódulo/.test(block('D')) && /Nódulo: .*Tamanho \(em mm\) 15 Contorno: irregular/.test(block('E')) && !q('[data-mama="D"] .item') && q('[data-mama="E"] .item [data-lat="E"]').classList.contains('on'));
+  t('SISCAN D→E: sugestão recalculada (D 2, E 4)', sug('D', '2') && sug('E', '4'));
+  lat(q('[data-mama="E"] .item'), 'B'); const r2 = R();
+  t('SISCAN E→Bil: achado aparece nas duas mamas', /Nódulo: .*Tamanho \(em mm\) 15/.test(block('D')) && /Nódulo: .*Tamanho \(em mm\) 15/.test(block('E')) && q('[data-mama="D"] .item [data-lat="B"]').classList.contains('on') && q('[data-mama="E"] .item [data-lat="B"]').classList.contains('on'));
+  t('SISCAN Bil: sugestão 4 nas duas mamas', sug('D', '4') && sug('E', '4'));
+  S.field('tam', '18', 0, '[data-mama="E"]');
+  t('SISCAN Bil: campo editado vale para as duas mamas', /Tamanho \(em mm\) 18/.test(block('D')) && /Tamanho \(em mm\) 18/.test(block('E')));
+  S.undo(); t('SISCAN: Desfazer da edição do campo bilateral', R() === r2);
+  lat(q('[data-mama="E"] .item'), 'D');
+  t('SISCAN Bil→D: só na direita, sugestão E volta a 2', /Nódulo: .*Tamanho \(em mm\) 15/.test(block('D')) && !/Nódulo/.test(block('E')) && sug('D', '4') && sug('E', '2'));
+  S.undo(); t('SISCAN Desfazer (Bil→D) volta a bilateral', R() === r2);
+  S.undo(); t('SISCAN Desfazer (E→Bil) volta à esquerda', R() === r1);
+  S.undo(); t('SISCAN Desfazer (D→E) volta à direita', R() === r0 && q('[data-mama="D"] .item [data-lat="D"]').classList.contains('on'));
+  S.reset(); S.btn('ex-d'); S.sc('ac-nod', 'D');
+  t('SISCAN só direita: E e Bil desabilitados no achado', q('[data-mama="D"] .item [data-lat="E"]').disabled && q('[data-mama="D"] .item [data-lat="B"]').disabled && !q('[data-mama="D"] .item [data-lat="D"]').disabled);
+  const ru = R(); q('[data-mama="D"] .item [data-lat="E"]').click(); t('SISCAN só direita: clicar E desabilitado não muda nada', R() === ru);
+  t('SISCAN: sem erros de JS na lateralidade', S.errs.length === 0, S.errs.join('; '));
+
+  // BI-RADS
+  const A = boot(), Q = x => A.d.querySelector(x), BR = A.R, card = () => Q('#itemsSec .item[data-item] .lat').closest('.item');
+  const bsug = (x, c) => Q('[data-cls="' + x + ':' + c + '"]').classList.contains('sug');
+  A.side('D'); A.btn('nod-espic'); A.field('tam', '12');
+  const b0 = BR();
+  t('BI-RADS: achado inserido tem seletor D / E / Bil (D marcado)', card().querySelector('[data-lat="D"]').classList.contains('on'));
+  t('BI-RADS: frase na mama direita e ★ D 5 / E 1', /Nódulo irregular, de margens espiculadas, hiperdenso, medindo 12 mm, na mama direita/.test(b0) && bsug('D', '5') && bsug('E', '1'));
+  lat(card(), 'E'); const b1 = BR();
+  t('BI-RADS D→E: frase passa para a mama esquerda', /medindo 12 mm, na mama esquerda/.test(b1) && !/na mama direita/.test(b1) && card().querySelector('[data-lat="E"]').classList.contains('on'));
+  t('BI-RADS D→E: sugestão recalculada (D 1, E 5)', bsug('D', '1') && bsug('E', '5'));
+  lat(card(), 'B'); const b2 = BR();
+  t('BI-RADS E→Bil: frase "em ambas as mamas", ★ 5 nas duas', /medindo 12 mm, em ambas as mamas/.test(b2) && bsug('D', '5') && bsug('E', '5'));
+  lat(card(), 'D');
+  t('BI-RADS Bil→D: volta à mama direita, ★ E 1', /medindo 12 mm, na mama direita/.test(BR()) && bsug('D', '5') && bsug('E', '1'));
+  A.undo(); t('BI-RADS Desfazer (Bil→D) volta a bilateral', BR() === b2);
+  A.undo(); t('BI-RADS Desfazer (E→Bil) volta à esquerda', BR() === b1);
+  A.undo(); t('BI-RADS Desfazer (D→E) volta à direita', BR() === b0);
+  A.side('E'); A.btn('nod-circ');
+  t('BI-RADS: lado do topo é só o padrão para novos achados (novo na E, antigo segue na D)', /Nódulo oval, de margens circunscritas, isodenso, medindo __ mm, na mama esquerda/.test(BR()) && /medindo 12 mm, na mama direita/.test(BR()));
+  A.reset(); A.btn('bx-e'); A.side('E'); A.btn('nod-circ');
+  const c2 = card();
+  t('BI-RADS só esquerda: D e Bil desabilitados no achado', c2.querySelector('[data-lat="D"]').disabled && c2.querySelector('[data-lat="B"]').disabled && !c2.querySelector('[data-lat="E"]').disabled);
+  t('BI-RADS: sem erros de JS na lateralidade', A.errs.length === 0, A.errs.join('; '));
+}
+
 /* ---------- 13. Copiar para o RIS ---------- */
 {
   const S = boot(); S.prof('siscan'); S.run(RECIPE['Micro DIR']); S.click('#copyBtn');
