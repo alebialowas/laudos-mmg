@@ -1,0 +1,320 @@
+{
+ "variants": [
+  [
+   "B2 densa",
+   []
+  ],
+  [
+   "B2 adiposa",
+   [
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "ti-pa"
+    ]
+   ]
+  ],
+  [
+   "Densa sem linfo",
+   [
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "li-nv"
+    ]
+   ]
+  ],
+  [
+   "Adiposa sem linfo",
+   [
+    [
+     "side",
+     "D"
+    ],
+    [
+     "btn",
+     "ti-a"
+    ],
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "li-nv"
+    ]
+   ]
+  ],
+  [
+   "Linfonodo",
+   [
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "be-lin"
+    ]
+   ]
+  ],
+  [
+   "Cirurgia",
+   [
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "be-cir"
+    ]
+   ]
+  ],
+  [
+   "Próteses",
+   [
+    [
+     "btn",
+     "ni-8"
+    ],
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "be-cir"
+    ],
+    [
+     "btn",
+     "be-imp"
+    ]
+   ]
+  ],
+  [
+   "Nód DIR",
+   [
+    [
+     "side",
+     "D"
+    ],
+    [
+     "btn",
+     "ac-nod"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Nód ESQ",
+   [
+    [
+     "side",
+     "E"
+    ],
+    [
+     "btn",
+     "ac-nod"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Nód bilat",
+   [
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "ac-nod"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Micro DIR",
+   [
+    [
+     "side",
+     "D"
+    ],
+    [
+     "btn",
+     "ac-mc"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Micro ESQ",
+   [
+    [
+     "side",
+     "E"
+    ],
+    [
+     "btn",
+     "ac-mc"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Assimetria DIR",
+   [
+    [
+     "side",
+     "D"
+    ],
+    [
+     "btn",
+     "ac-af"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "Assimetria ESQ",
+   [
+    [
+     "side",
+     "E"
+    ],
+    [
+     "btn",
+     "ac-af"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "b4 siscan MD",
+   [
+    [
+     "side",
+     "D"
+    ],
+    [
+     "btn",
+     "ac-nodi"
+    ],
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "li-nv"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "b4 siscan mEsq",
+   [
+    [
+     "side",
+     "E"
+    ],
+    [
+     "btn",
+     "ac-nodi"
+    ],
+    [
+     "side",
+     "B"
+    ],
+    [
+     "btn",
+     "li-nv"
+    ],
+    [
+     "apply"
+    ]
+   ]
+  ],
+  [
+   "SÓ DIREITA",
+   [
+    [
+     "btn",
+     "ex-d"
+    ]
+   ]
+  ],
+  [
+   "SÓ ESQUERDA",
+   [
+    [
+     "btn",
+     "ex-e"
+    ]
+   ]
+  ]
+ ],
+ "expected": {
+  "B2 densa": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "B2 adiposa": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Densa sem linfo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Adiposa sem linfo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\nMama Direita :\nPele: Normal\nTipo de mama: Adiposa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Linfonodo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas, Linfonodo intramamário\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos:  Calcificações tipicamente benignas, Linfonodo intramamário\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Cirurgia": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Próteses": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 8\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód bilat": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Micro DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 3 - Achados mamográficos provavelmente benignos\nRecomendação: Controle radiológico em 6 meses\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObservações gerais:   Sugere-se magnificação.\n A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Micro ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 3 - Achados mamográficos provavelmente benignos\nRecomendação: Controle radiológico em 6 meses\n\nObservações gerais:   Sugere-se magnificação.\nA ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Assimetria DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Assimetria ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "b4 siscan MD": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "b4 siscan mEsq": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "SÓ DIREITA": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA DIREITA\n\nNúmero de imagens: 2\n\nMama Direita:\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "SÓ ESQUERDA": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA ESQUERDA\n\n\nNúmero de imagens: 2\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Direita : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama)."
+ },
+ "literal": {
+  "b4 siscan mEsq": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "b4 siscan MD": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Adiposa sem linfo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\nMama Direita :\nPele: Normal\nTipo de mama: Adiposa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Densa sem linfo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód bilat": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "SÓ ESQUERDA": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA ESQUERDA\n\n\nNúmero de imagens: 2\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Direita : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "SÓ DIREITA": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA DIREITA\n\nNúmero de imagens: 2\n\nMama Direita:\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Linfonodo": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas, Linfonodo intramamário\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos:  Calcificações tipicamente benignas, Linfonodo intramamário\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "B2 adiposa": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "B2 densa": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Cirurgia": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Nód DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Micro DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 3 - Achados mamográficos provalvemente benignos\nRecomendação: Controle radiológico em 6 meses\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObservações gerais:   Sugere-se magnificação.\n A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Micro ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria 2 BI-RADS - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 3 - Achados mamográficos provalvemente benignos\nRecomendação: Controle radiológico em 6 meses\n\nObservações gerais:   Sugere-se magnificação.\nA ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Assimetria DIR": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Assimetria ESQ": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+  "Próteses": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 8\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama)."
+ }
+}
