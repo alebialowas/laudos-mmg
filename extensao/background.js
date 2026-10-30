@@ -7,12 +7,13 @@ const MAN = chrome.runtime.getManifest();
 const csMatches = file => (MAN.content_scripts || []).filter(c => c.js.includes(file)).flatMap(c => c.matches);
 const LAUDOS_MATCHES = csMatches('laudos.js');           // site do Laudos MMG
 const RIS_PADRAO = csMatches('ris.js');                  // https://*.mobilemed.com.br/*
-const PADRAO = {padroes: RIS_PADRAO, modo: 'cursor', focar: true};
+const PADRAO = {padroes: RIS_PADRAO, modo: 'cursor', focar: true, formato: 'p'};
 const DYN_ID = 'laudos-ris-extra';
 
 async function cfg(){
   const c = await chrome.storage.sync.get(PADRAO);
   if (!Array.isArray(c.padroes) || !c.padroes.length) c.padroes = RIS_PADRAO;
+  if (c.formato !== 'br') c.formato = 'p';
   return c;
 }
 
@@ -80,23 +81,30 @@ async function enviar(texto, origemTabId){
       const alvo = {tabId: tab.id, frameIds: [f.frameId]};
       const [mk] = await chrome.scripting.executeScript({target: alvo, func: () => window.__laudosRis.marcar()});
       if (!mk || !mk.result || !mk.result.ok){ ultimaFalha = {tab, motivo: 'sem-campo'}; continue; }
-      let out = null;
+      let out = null, api = null;
+      const tentativas = [];
       if (mk.result.rico){
-        // editor rico conhecido (TinyMCE do Mobilemed/OneLaudos, CKEditor 4): usar a API dele no mundo da página,
-        // para o modelo do editor (e o ng-model do AngularJS) ser atualizado como num Ctrl+V
-        try { const [api] = await chrome.scripting.executeScript({target: alvo, world: 'MAIN', func: inserirViaEditor, args: [texto, c.modo]}); out = api && api.result; } catch (e){ out = null; }
-        if (out && out.ok) out.campo = mk.result.campo;
-        else if (out && out.mexeu) out = {ok: true, campo: mk.result.campo, metodo: out.metodo, aviso: 'confira o texto no RIS'};
-        else out = null;
+        // editor rico conhecido (TinyMCE do Mobilemed/OneLaudos, CKEditor): usar a API dele no mundo da PÁGINA (window.tinymce
+        // não existe no mundo isolado), com HTML explícito (<p> por linha ou <br>) e conferindo as quebras antes de dar como certo
+        try { const [r] = await chrome.scripting.executeScript({target: alvo, world: 'MAIN', func: inserirViaEditor, args: [texto, c.modo, c.formato]}); api = r && r.result; } catch (e){ api = {ok: false, erro: String(e && e.message || e)}; }
+        if (api && api.tentativas) tentativas.push(...api.tentativas.map(t => Object.assign({via: api.editor}, t)));
+        if (api && api.ok) out = {ok: true, campo: mk.result.campo, metodo: api.metodo};
       }
       if (!out){
-        const [r] = await chrome.scripting.executeScript({target: alvo, func: (t, m) => window.__laudosRis.insert(t, m), args: [texto, c.modo]});
+        const [r] = await chrome.scripting.executeScript({target: alvo, func: (t, m, f) => window.__laudosRis.insert(t, m, f), args: [texto, c.modo, c.formato]});
         out = r && r.result;
+        if (out && out.tentativas) tentativas.push(...out.tentativas.map(t => Object.assign({via: 'dom'}, t)));
+        // inserido pelo DOM dentro de um editor conhecido: avisar o editor (undo, dirty, change) para o modelo da página atualizar
+        if (out && out.ok && api && api.editor){ try { await chrome.scripting.executeScript({target: alvo, world: 'MAIN', func: avisarEditor}); } catch (e){} }
       }
       try { await chrome.scripting.executeScript({target: alvo, func: () => document.querySelectorAll('[data-laudos-ris-alvo]').forEach(n => n.removeAttribute('data-laudos-ris-alvo'))}); } catch (e){}
+      registrar({ok: !!(out && out.ok), host: hostDe(tab.url), campo: mk.result.campo, via: mk.result.via, editor: api && api.editor || null, metodo: out && out.metodo || null, formato: c.formato, modo: c.modo, linhas: texto.split('\n').length, tentativas});
       if (out && out.ok){
-        return {ok: true, status: 'enviado', copiado, campo: out.campo, metodo: out.metodo, aviso: out.aviso || '', tabId: tab.id,
-          msg: 'Enviado ao ' + nomeRis(tab.url) + (out.aviso ? ' — ' + out.aviso : '')};
+        return {ok: true, status: 'enviado', copiado, campo: out.campo, metodo: out.metodo, tabId: tab.id, msg: 'Enviado ao ' + nomeRis(tab.url)};
+      }
+      if (out && out.motivo === 'quebras'){
+        return {ok: false, status: 'sem-quebras', copiado, tabId: tab.id, tentativas,
+          msg: 'O editor do ' + nomeRis(tab.url) + ' não manteve as quebras de linha — nada foi inserido (texto ' + (copiado ? 'copiado' : 'não copiado') + '). Veja Opções da extensão → Diagnóstico do campo'};
       }
       ultimaFalha = {tab, motivo: (out && out.motivo) || 'falhou', erro: out && out.erro};
       break; // achou a aba certa mas o campo recusou: não tentar outras abas
@@ -106,65 +114,241 @@ async function enviar(texto, origemTabId){
     msg: 'Campo do laudo não encontrado — clique no campo do laudo no RIS e tente de novo (texto ' + (copiado ? 'copiado' : 'não copiado') + ')'};
 }
 
-// Roda no mundo da PÁGINA do RIS (world: 'MAIN'): só usa APIs públicas do editor. Retorna null se não for editor conhecido.
-function inserirViaEditor(texto, modo){
+// Roda no mundo da PÁGINA do RIS (world: 'MAIN'): só usa APIs públicas do editor. Autocontida (é serializada pelo Chrome).
+// Retorna null se o campo marcado não é de um editor conhecido. Cada estratégia é conferida (as linhas do texto têm de aparecer
+// como linhas separadas no editor); se perdeu as quebras, é desfeita e tenta a próxima.
+function inserirViaEditor(texto, modo, formato){
   const MARCA = 'data-laudos-ris-alvo';
-  const norm = s => String(s || '').replace(/\u00a0/g, ' ').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  // como o TinyMCE converte texto puro colado: linha em branco separa parágrafos, quebra simples vira <br>
-  const html = texto.split(/\n{2,}/).map(b => '<p>' + b.split('\n').map(esc).join('<br>') + '</p>').join('');
-  const want = norm(texto);
+  formato = formato === 'br' ? 'br' : 'p';
+  const outro = formato === 'br' ? 'p' : 'br';
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/ {2}/g, ' &nbsp;');
+  const limpo = String(texto).replace(/\r\n?/g, '\n').replace(/^\n+|\n+$/g, '');
+  const toHtml = f => { const ls = limpo.split('\n'); return f === 'br' ? ls.map(l => l.trim() ? esc(l) : '').join('<br>') : ls.map(l => l.trim() ? '<p>' + esc(l) + '</p>' : '<p>&nbsp;</p>').join(''); };
+  const BLOCO = /^(P|DIV|LI|H[1-6]|TR|BLOCKQUOTE|PRE|UL|OL|TABLE|SECTION|ARTICLE|HEADER|FOOTER|DD|DT|ADDRESS|FIGURE)$/;
+  const linhasDe = root => { const out = ['']; (function walk(n){ for (let c = n.firstChild; c; c = c.nextSibling){ if (c.nodeType === 3) out[out.length - 1] += c.nodeValue; else if (c.nodeType === 1){ if (c.tagName === 'BR'){ out.push(''); continue; } if (/^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName)) continue; const b = BLOCO.test(c.tagName); if (b) out.push(''); walk(c); if (b) out.push(''); } } })(root); return out.map(l => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean); };
+  const w = limpo.split('\n').map(l => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean);
+  const ocorr = L => { let n = 0; if (!w.length) return 0; for (let i = 0; i + w.length <= L.length; i++){ if (w.length === 1){ if (L[i].includes(w[0])) n++; continue; } let ok = L[i].endsWith(w[0]) && L[i + w.length - 1].startsWith(w[w.length - 1]); for (let k = 1; ok && k < w.length - 1; k++) ok = L[i + k] === w[k]; if (ok) n++; } return n; };
+  const err = e => String(e && e.message || e);
+  const tentativas = [];
+
   const T = window.tinymce || window.tinyMCE;
   if (T){
-    const eds = (T.get && T.get()) || T.editors || [];
-    const lista = Array.prototype.slice.call(eds);
-    const ed = lista.find(e => { try { const b = e.getBody && e.getBody(); return b && b.hasAttribute(MARCA); } catch (x){ return false; } });
+    const lista = Array.prototype.slice.call((T.get && T.get()) || T.editors || []);
+    const marcado = e => { try { const b = e.getBody && e.getBody(); return b && (b.hasAttribute(MARCA) || !!b.querySelector('[' + MARCA + ']')); } catch (x){ return false; } };
+    const ed = lista.find(marcado);
     if (ed){
-      const antes = ed.getContent();
-      const conta = () => { const n = norm(ed.getContent({format: 'text'})); let k = 0, i = 0; if (!want) return 0; while ((i = n.indexOf(want, i)) !== -1){ k++; i += want.length; } return k; };
-      const n0 = conta();
-      try {
-        ed.focus();
-        if (modo === 'substituir') ed.setContent('');
-        if (ed.plugins && ed.plugins.paste) ed.execCommand('mceInsertClipboardContent', false, {text: texto});
-        else ed.execCommand('mceInsertContent', false, html);
-        try { ed.undoManager && ed.undoManager.add(); } catch (x){}
-        // sem ed.save(): ele zera o "dirty" e o angular-ui-tinymce (Mobilemed) só atualiza o ng-model se isDirty()
-        ed.setDirty && ed.setDirty(true);
-        ed.fire && ed.fire('change');
-        try { ed.nodeChanged(); } catch (x){}
-      } catch (e){ return {ok: false, mexeu: ed.getContent() !== antes, metodo: 'tinymce-api', erro: String(e && e.message || e)}; }
-      const ok = modo === 'substituir' ? norm(ed.getContent({format: 'text'})).includes(want) : conta() > n0;
-      return {ok, mexeu: ed.getContent() !== antes, metodo: 'tinymce-api' + (ed.plugins && ed.plugins.paste ? ' (colar texto)' : '')};
+      const nome = 'tinymce ' + T.majorVersion + '.' + T.minorVersion;
+      const body = ed.getBody();
+      try { ed.focus(); } catch (x){}
+      let bm = null; try { bm = ed.selection.getBookmark(2, true); } catch (x){}
+      const snap = body.innerHTML;
+      const n0 = modo === 'substituir' ? 0 : ocorr(linhasDe(body));
+      const desfazer = () => { try { if (body.innerHTML !== snap) body.innerHTML = snap; if (bm) ed.selection.moveToBookmark(bm); } catch (x){} };
+      const temPaste = !!(ed.plugins && ed.plugins.paste) || T.majorVersion >= 6; // no 6 o paste é do núcleo
+      const est = [];
+      if (modo === 'substituir'){
+        est.push(['setContent <' + formato + '>', () => ed.setContent(toHtml(formato))]);
+        est.push(['setContent <' + outro + '>', () => ed.setContent(toHtml(outro))]);
+      } else {
+        est.push(['insertContent <' + formato + '>', () => ed.insertContent(toHtml(formato))]);
+        est.push(['mceInsertContent <' + formato + '>', () => ed.execCommand('mceInsertContent', false, toHtml(formato))]);
+        est.push(['insertContent <' + outro + '>', () => ed.insertContent(toHtml(outro))]);
+        est.push(['selection.setContent <' + formato + '>', () => ed.selection.setContent(toHtml(formato))]);
+      }
+      if (temPaste) est.push(['colar HTML (mceInsertClipboardContent) <' + formato + '>', () => { if (modo === 'substituir') ed.setContent(''); ed.execCommand('mceInsertClipboardContent', false, {content: toHtml(formato), html: toHtml(formato)}); }]);
+      for (const [n, fn] of est){
+        let e1 = null;
+        try { fn(); } catch (x){ e1 = err(x); }
+        const ok = !e1 && ocorr(linhasDe(body)) > n0;
+        tentativas.push({estrategia: n, quebrasOk: ok, mudou: body.innerHTML !== snap, erro: e1 || undefined});
+        if (ok){
+          try { ed.undoManager && ed.undoManager.add(); } catch (x){}
+          // sem ed.save(): ele zera o "dirty" e o angular-ui-tinymce (Mobilemed) só atualiza o ng-model se isDirty();
+          // o próprio ui-tinymce chama save() no evento change/ExecCommand/NodeChange
+          try { ed.setDirty && ed.setDirty(true); } catch (x){}
+          try { ed.fire ? ed.fire('change') : ed.dispatch('change'); } catch (x){}
+          try { ed.nodeChanged(); } catch (x){}
+          return {ok: true, editor: nome, metodo: nome + ': ' + n, tentativas};
+        }
+        desfazer();
+      }
+      try { ed.nodeChanged(); } catch (x){}
+      return {ok: false, motivo: 'quebras', editor: nome, tentativas};
     }
   }
+
   const C = window.CKEDITOR;
   if (C && C.instances){
     for (const k in C.instances){
       const ed = C.instances[k];
       let el = null; try { el = ed.editable && ed.editable() && ed.editable().$; } catch (x){}
-      if (!el || !el.hasAttribute(MARCA)) continue;
-      const antes = ed.getData();
+      if (!el || !(el.hasAttribute(MARCA) || el.querySelector('[' + MARCA + ']'))) continue;
+      const nome = 'ckeditor ' + C.version;
       return new Promise(res => {
-        const fazer = () => {
-          try {
-            ed.focus();
-            ed.insertText(texto); // CKEditor 4 converte \n conforme o enterMode do editor
-            ed.fire('change'); ed.fire('saveSnapshot');
-            try { ed.updateElement(); } catch (x){}
-            res({ok: norm(el.innerText).includes(want), mexeu: ed.getData() !== antes, metodo: 'ckeditor4-api'});
-          } catch (e){ res({ok: false, mexeu: ed.getData() !== antes, metodo: 'ckeditor4-api', erro: String(e && e.message || e)}); }
+        const snap = ed.getData();
+        const atual = () => { try { return ed.editable().$; } catch (x){ return el; } };
+        const n0 = modo === 'substituir' ? 0 : ocorr(linhasDe(atual()));
+        const est = [['insertHtml <' + formato + '>', () => ed.insertHtml(toHtml(formato))], ['insertHtml <' + outro + '>', () => ed.insertHtml(toHtml(outro))], ['insertText', () => ed.insertText(limpo)]];
+        let i = 0;
+        const proximo = () => {
+          if (i >= est.length){ ed.setData(snap); return res({ok: false, motivo: 'quebras', editor: nome, tentativas}); }
+          const [n, fn] = est[i++];
+          const rodar = () => {
+            let e1 = null;
+            try { ed.focus(); fn(); } catch (x){ e1 = err(x); }
+            const ok = !e1 && ocorr(linhasDe(atual())) > n0;
+            tentativas.push({estrategia: n, quebrasOk: ok, erro: e1 || undefined});
+            if (ok){ try { ed.fire('saveSnapshot'); ed.fire('change'); ed.updateElement(); } catch (x){} return res({ok: true, editor: nome, metodo: nome + ': ' + n, tentativas}); }
+            // desfazer e tentar a próxima (no modo cursor, a seleção volta ao fim do conteúdo)
+            ed.setData(modo === 'substituir' ? '' : snap, {callback: () => { if (modo !== 'substituir'){ try { const r = ed.createRange(); r.moveToElementEditEnd(ed.editable()); r.select(); } catch (x){} } proximo(); }});
+          };
+          rodar();
         };
-        if (modo === 'substituir') ed.setData('', {callback: () => { try { el = ed.editable().$; } catch (x){} fazer(); }}); else fazer();
+        if (modo === 'substituir') ed.setData('', {callback: proximo}); else proximo();
       });
     }
   }
+
+  // CKEditor 5 (o elemento editável expõe ckeditorInstance)
+  let ck5el = document.querySelector('[' + MARCA + ']');
+  while (ck5el && !ck5el.ckeditorInstance) ck5el = ck5el.parentElement;
+  if (ck5el && ck5el.ckeditorInstance){
+    const ed = ck5el.ckeditorInstance, nome = 'ckeditor5';
+    const snap = ed.getData(), n0 = modo === 'substituir' ? 0 : ocorr(linhasDe(ck5el));
+    for (const f of [formato, outro]){
+      try {
+        if (modo === 'substituir') ed.setData('');
+        ed.model.change(() => { ed.model.insertContent(ed.data.toModel(ed.data.processor.toView(toHtml(f)))); });
+      } catch (x){ tentativas.push({estrategia: 'insertContent <' + f + '>', erro: err(x)}); continue; }
+      const ok = ocorr(linhasDe(ck5el)) > n0;
+      tentativas.push({estrategia: 'insertContent <' + f + '>', quebrasOk: ok});
+      if (ok) return {ok: true, editor: nome, metodo: nome + ': insertContent <' + f + '>', tentativas};
+      try { ed.setData(snap); } catch (x){}
+    }
+    return {ok: false, motivo: 'quebras', editor: nome, tentativas};
+  }
   return null;
+}
+
+// MAIN world: depois de uma inserção pelo DOM dentro de um editor conhecido, avisar o editor (undo/dirty/change)
+function avisarEditor(){
+  const MARCA = 'data-laudos-ris-alvo';
+  const T = window.tinymce || window.tinyMCE;
+  if (T){
+    for (const ed of Array.prototype.slice.call((T.get && T.get()) || [])){
+      let b = null; try { b = ed.getBody(); } catch (x){}
+      if (b && (b.hasAttribute(MARCA) || b.querySelector('[' + MARCA + ']'))){
+        try { ed.undoManager.add(); } catch (x){} try { ed.setDirty(true); } catch (x){}
+        try { ed.fire ? ed.fire('change') : ed.dispatch('change'); } catch (x){} try { ed.nodeChanged(); } catch (x){}
+        return true;
+      }
+    }
+  }
+  const C = window.CKEDITOR;
+  if (C && C.instances) for (const k in C.instances){
+    const ed = C.instances[k]; let el = null; try { el = ed.editable().$; } catch (x){}
+    if (el && el.hasAttribute(MARCA)){ try { ed.fire('saveSnapshot'); ed.fire('change'); ed.updateElement(); } catch (x){} return true; }
+  }
+  return false;
+}
+
+/* ---------- registro do último envio (só estrutura: métodos e resultado; nunca o texto) ---------- */
+function hostDe(u){ try { return new URL(u).origin; } catch (e){ return ''; } }
+async function registrar(info){
+  try { await chrome.storage.session.set({ultimoEnvio: Object.assign({quando: new Date().toISOString()}, info)}); } catch (e){}
+}
+
+/* ---------- diagnóstico do campo (sem texto do laudo nem dados do paciente) ---------- */
+// MAIN world, todas as frames: que editor existe e como está configurado
+function diagMain(){
+  const MARCA = 'data-laudos-ris-alvo';
+  const tipo = v => v === undefined ? undefined : (typeof v === 'function' ? 'função' : (v && typeof v === 'object' ? 'objeto' : v));
+  const out = {origem: location.origin, frameTopo: window === window.top};
+  const contar = (root, sels) => { const r = {}; sels.forEach(s => { try { r[s] = root.querySelectorAll(s).length; } catch (e){ r[s] = null; } }); return r; };
+  const T = window.tinymce || window.tinyMCE;
+  if (T){
+    const eds = Array.prototype.slice.call((T.get && T.get()) || T.editors || []);
+    const amostra = 'linha 1\nlinha 2\n\nlinha 4';
+    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const html = {p: amostra.split('\n').map(l => l ? '<p>' + esc(l) + '</p>' : '<p>&nbsp;</p>').join(''), br: amostra.split('\n').map(esc).join('<br>')};
+    out.tinymce = {versao: T.majorVersion + '.' + T.minorVersion, editorAtivo: T.activeEditor ? T.activeEditor.id : null, editores: eds.map(ed => {
+      const get = k => { try { if (ed.options && ed.options.isRegistered){ return ed.options.isRegistered(k) ? tipo(ed.options.get(k)) : undefined; } } catch (e){} try { return tipo(ed.getParam(k)); } catch (e){ return undefined; } };
+      let body = null; try { body = ed.getBody(); } catch (e){}
+      const conv = {};
+      for (const f of ['p', 'br']){
+        try { const ser = new T.html.Serializer({}, ed.schema).serialize(ed.parser.parse(html[f])); conv[f] = {p: (ser.match(/<p[\s>]/g) || []).length, br: (ser.match(/<br/g) || []).length}; } catch (e){ conv[f] = 'erro: ' + e.message; }
+      }
+      const ouv = {}; ['PastePreProcess', 'PastePostProcess', 'BeforeSetContent', 'BeforeExecCommand', 'paste', 'input'].forEach(n => { try { ouv[n] = ed.hasEventListeners(n); } catch (e){} });
+      return {id: ed.id, campoEscolhido: !!(body && (body.hasAttribute(MARCA) || body.querySelector('[' + MARCA + ']'))), inline: !!ed.inline,
+        somenteLeitura: (() => { try { return ed.mode ? ed.mode.isReadOnly() : !!ed.readonly; } catch (e){ return null; } })(),
+        plugins: Object.keys(ed.plugins || {}).sort(),
+        forced_root_block: get('forced_root_block'), force_br_newlines: get('force_br_newlines'), force_p_newlines: get('force_p_newlines'), newline_behavior: get('newline_behavior'),
+        paste: {paste_as_text: get('paste_as_text'), paste_preprocess: get('paste_preprocess'), paste_postprocess: get('paste_postprocess'), paste_remove_styles: get('paste_remove_styles'), paste_retain_style_properties: get('paste_retain_style_properties'), paste_data_images: get('paste_data_images'), paste_merge_formats: get('paste_merge_formats'), paste_block_drop: get('paste_block_drop'), smart_paste: get('smart_paste'), paste_tab_spaces: get('paste_tab_spaces')},
+        valid_elements: get('valid_elements'), extended_valid_elements: get('extended_valid_elements'), invalid_elements: get('invalid_elements'), verify_html: get('verify_html'), format_empty_lines: get('format_empty_lines'),
+        ouvintes: ouv, conversaoDeTeste: conv, estrutura: body ? contar(body, ['p', 'br', 'div', 'span', 'table']) : null};
+    })};
+  }
+  const C = window.CKEDITOR;
+  if (C && C.instances){
+    out.ckeditor4 = {versao: C.version, instancias: Object.keys(C.instances).map(k => { const ed = C.instances[k], cf = ed.config || {}; let el = null; try { el = ed.editable().$; } catch (e){}
+      return {nome: k, campoEscolhido: !!(el && el.hasAttribute(MARCA)), enterMode: cf.enterMode, shiftEnterMode: cf.shiftEnterMode, forcePasteAsPlainText: tipo(cf.forcePasteAsPlainText), pasteFilter: tipo(cf.pasteFilter), plugins: Object.keys(ed.plugins || {}).sort()}; })};
+  }
+  const ck5 = Array.from(document.querySelectorAll('.ck-editor__editable')).filter(e => e.ckeditorInstance);
+  if (ck5.length) out.ckeditor5 = {versao: window.CKEDITOR_VERSION || null, editores: ck5.map(e => ({campoEscolhido: e.hasAttribute(MARCA), plugins: (() => { try { return Array.from(e.ckeditorInstance.plugins).map(p => (p[0] && p[0].pluginName) || (p.constructor && p.constructor.pluginName)).filter(Boolean).slice(0, 80); } catch (x){ return null; } })()}))};
+  const outros = contar(document, ['.ql-editor', '.ProseMirror', '.fr-element', '.note-editable', '[data-slate-editor]', '.cke_editable', '.mce-content-body', '[contenteditable]', 'textarea', 'iframe']);
+  out.elementos = Object.fromEntries(Object.entries(outros).filter(([, v]) => v));
+  return out;
+}
+
+async function diagnostico(){
+  const c = await cfg();
+  const r = {extensao: 'Laudos → RIS ' + MAN.version, quando: new Date().toISOString(), chrome: (navigator.userAgent.match(/Chrome\/[\d.]+/) || [''])[0],
+    opcoes: {formato: c.formato, modo: c.modo, focar: c.focar, enderecos: c.padroes}};
+  const tabs = await abasRis(c.padroes, -1);
+  if (!tabs.length){ r.erro = 'Nenhuma aba do RIS aberta (' + c.padroes.join(', ') + ')'; return r; }
+  const tab = tabs[0];
+  r.aba = {origem: hostDe(tab.url), abasDoRis: tabs.length};
+  try {
+    await garantirScript(tab.id);
+    const frames = await sondar(tab.id);
+    r.frames = frames.map(f => ({frameId: f.frameId, origem: hostDe(f.url), topo: f.top, focoRecente: f.lastTs ? Math.round((Date.now() - f.lastTs) / 1000) + ' s atrás' : null, campoAtivo: f.ativo, maiorCampo: Math.round(f.maior)}));
+    const f = escolherFrame(frames);
+    if (!f){ r.campo = 'nenhum campo editável encontrado'; }
+    else {
+      const alvo = {tabId: tab.id, frameIds: [f.frameId]};
+      const [mk] = await chrome.scripting.executeScript({target: alvo, func: () => { const m = window.__laudosRis.marcar(); return Object.assign(m, {detalhe: window.__laudosRis.descrever()}); }});
+      r.campo = Object.assign({frameId: f.frameId}, mk && mk.result);
+      if (r.campo && r.campo.detalhe){ Object.assign(r.campo, r.campo.detalhe); delete r.campo.detalhe; }
+    }
+    const main = await chrome.scripting.executeScript({target: {tabId: tab.id, allFrames: true}, world: 'MAIN', func: diagMain});
+    r.paginas = main.filter(x => x && x.result).map(x => Object.assign({frameId: x.frameId}, x.result));
+    await chrome.scripting.executeScript({target: {tabId: tab.id, allFrames: true}, func: () => document.querySelectorAll('[data-laudos-ris-alvo]').forEach(n => n.removeAttribute('data-laudos-ris-alvo'))});
+    r.estrategiaPrevista = prever(r, c);
+  } catch (e){ r.erro = String(e && e.message || e); }
+  try { const s = await chrome.storage.session.get('ultimoEnvio'); if (s.ultimoEnvio) r.ultimoEnvio = s.ultimoEnvio; } catch (e){}
+  return r;
+}
+function prever(r, c){
+  const fm = '<' + c.formato + '>';
+  if (!r.campo || !r.campo.ok) return 'nenhuma (campo não encontrado; clique no campo do laudo e rode de novo)';
+  const pg = (r.paginas || []).find(p => p.frameId === r.campo.frameId) || {};
+  const tiny = pg.tinymce && pg.tinymce.editores.find(e => e.campoEscolhido);
+  if (tiny) return 'TinyMCE ' + pg.tinymce.versao + ' (editor "' + tiny.id + '"): ' + (c.modo === 'substituir' ? 'setContent ' : 'insertContent ') + fm + ' pela API do editor, conferindo as quebras; se perder, tenta as alternativas e depois o DOM';
+  const ck = pg.ckeditor4 && pg.ckeditor4.instancias.find(e => e.campoEscolhido);
+  if (ck) return 'CKEditor ' + pg.ckeditor4.versao + ' (' + ck.nome + '): insertHtml ' + fm + ', conferindo as quebras';
+  if (pg.ckeditor5 && pg.ckeditor5.editores.some(e => e.campoEscolhido)) return 'CKEditor 5: model.insertContent ' + fm;
+  if (/^(textarea|input)$/.test(r.campo.campo)) return r.campo.campo + ': execCommand insertText / setRangeText (texto puro com \\n)';
+  return r.campo.campo + ': execCommand insertHTML ' + fm + ' → inserção por Range → colar sintético → insertText, conferindo as quebras';
 }
 
 /* ---------- mensagens ---------- */
 chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!m || m.alvo === 'offscreen') return;
+  if (m.type === 'DIAGNOSTICO'){
+    if (sender.id !== chrome.runtime.id || !String(sender.url || '').startsWith(chrome.runtime.getURL('options.html'))) return;
+    diagnostico().then(reply, e => reply({erro: String(e && e.message || e)}));
+    return true;
+  }
   if (m.type === 'ENVIAR' && sender.tab && typeof m.texto === 'string'){
     const url = sender.url || sender.tab.url || '';
     if (!ehLaudos(url)){ reply({ok: false, status: 'origem', msg: 'Origem não autorizada'}); return; }
@@ -217,4 +401,4 @@ chrome.permissions.onRemoved.addListener(() => sincronizarScripts());
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
 
 // exposto para testes e para a página de opções
-self.__laudosRis = {enviar, copiar, comando, cfg, sincronizarScripts, patternToRegex, escolherFrame};
+self.__laudosRis = {enviar, copiar, comando, cfg, sincronizarScripts, patternToRegex, escolherFrame, diagnostico};

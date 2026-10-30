@@ -7,7 +7,7 @@
   // iframe do mesmo domínio (about:blank do CKEditor/TinyMCE etc.): a frame-mãe já cuida dele via contentDocument
   let coberto = false;
   try { coberto = window !== window.top && !!window.frameElement; } catch (e){}
-  if (coberto){ window.__laudosRis = {versao: 1, passivo: true, probe: () => null, insert: async () => ({ok: false, motivo: 'passivo'})}; return; }
+  if (coberto){ window.__laudosRis = {versao: 2, passivo: true, probe: () => null, insert: async () => ({ok: false, motivo: 'passivo'})}; return; }
 
   const hooked = new WeakMap(); // document -> handlers (addEventListener com a mesma função não duplica)
   let last = null;               // {el, ts, range}
@@ -116,11 +116,46 @@
   function kind(el){ return isTextControl(el) ? el.tagName.toLowerCase() : (el.ownerDocument !== document ? 'iframe-contenteditable' : 'contenteditable'); }
 
   /* ---------- inserção ---------- */
-  const normLines = s => String(s).replace(/\u00a0/g, ' ').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
-  const occ = (hay, needle) => { if (!needle) return 0; let n = 0, i = 0; while ((i = hay.indexOf(needle, i)) !== -1){ n++; i += needle.length; } return n; };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const toHtml = t => t.split('\n').map(l => l ? esc(l) : '').join('<br>');
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/ {2}/g, ' &nbsp;');
+  // texto -> HTML explícito: cada linha um <p> (linha vazia = <p>&nbsp;</p>), ou linhas separadas por <br>
+  function toHtml(t, formato){
+    const ls = t.replace(/^\n+|\n+$/g, '').split('\n');
+    if (formato === 'br') return ls.map(l => l.trim() ? esc(l) : '').join('<br>');
+    return ls.map(l => l.trim() ? '<p>' + esc(l) + '</p>' : '<p>&nbsp;</p>').join('');
+  }
+  // linhas visuais do conteúdo (blocos e <br> quebram linha; \n dentro de texto NÃO quebra, como no navegador)
+  const BLOCO = /^(P|DIV|LI|H[1-6]|TR|BLOCKQUOTE|PRE|UL|OL|TABLE|SECTION|ARTICLE|HEADER|FOOTER|DD|DT|ADDRESS|FIGURE)$/;
+  function linhasDe(root){
+    const out = [''];
+    (function walk(n){
+      for (let c = n.firstChild; c; c = c.nextSibling){
+        if (c.nodeType === 3) out[out.length - 1] += c.nodeValue;
+        else if (c.nodeType === 1){
+          if (c.tagName === 'BR'){ out.push(''); continue; }
+          if (/^(SCRIPT|STYLE|TEMPLATE)$/.test(c.tagName)) continue;
+          const b = BLOCO.test(c.tagName);
+          if (b) out.push('');
+          walk(c);
+          if (b) out.push('');
+        }
+      }
+    })(root);
+    return out.map(l => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean);
+  }
+  const linhasTexto = t => t.split('\n').map(l => l.replace(/[\s\u00a0]+/g, ' ').trim()).filter(Boolean);
+  // quantas vezes as linhas w aparecem em sequência (a 1ª pode completar uma linha existente e a última pode continuar)
+  function ocorr(L, w){
+    if (!w.length) return 0;
+    let n = 0;
+    for (let i = 0; i + w.length <= L.length; i++){
+      if (w.length === 1){ if (L[i].includes(w[0])) n++; continue; }
+      let ok = L[i].endsWith(w[0]) && L[i + w.length - 1].startsWith(w[w.length - 1]);
+      for (let k = 1; ok && k < w.length - 1; k++) ok = L[i + k] === w[k];
+      if (ok) n++;
+    }
+    return n;
+  }
 
   function fire(el, type, extra){
     const W = el.ownerDocument.defaultView;
@@ -150,8 +185,23 @@
     return el.value === expected ? {ok: true, metodo: 'setRangeText'} : {ok: false, erro: 'o campo não aceitou o texto'};
   }
 
-  async function insertEditable(root, text, mode, via){
+  // posição do cursor como caminho de índices a partir da raiz (sobrevive a restaurar o innerHTML)
+  function caminho(root, node, off){
+    const p = [];
+    for (let n = node; n && n !== root; n = n.parentNode){ if (!n.parentNode) return null; p.unshift(Array.prototype.indexOf.call(n.parentNode.childNodes, n)); }
+    return {p, off};
+  }
+  function deCaminho(root, c){
+    if (!c) return null;
+    let n = root;
+    for (const i of c.p){ n = n.childNodes[i]; if (!n) return null; }
+    return {node: n, off: Math.min(c.off, n.nodeType === 3 ? n.length : n.childNodes.length)};
+  }
+
+  async function insertEditable(root, text, mode, via, formato){
     const doc = root.ownerDocument, W = doc.defaultView, sel = W.getSelection();
+    formato = formato === 'br' ? 'br' : 'p';
+    const outro = formato === 'br' ? 'p' : 'br';
     try { root.focus({preventScroll: false}); } catch (e){ try { root.focus(); } catch (x){} }
     if (root === doc.body){ try { W.focus(); } catch (e){} }
     let range;
@@ -159,46 +209,62 @@
     else if (last && last.el === root && last.range && root.contains(last.range.startContainer)) range = last.range;
     else if (via !== 'maior' && sel && sel.rangeCount && root.contains(sel.anchorNode)) range = sel.getRangeAt(0);
     else { range = doc.createRange(); range.selectNodeContents(root); range.collapse(false); }
+    const ini = caminho(root, range.startContainer, range.startOffset), fim = caminho(root, range.endContainer, range.endOffset);
+    const snap = root.innerHTML;
     const select = () => { const s = W.getSelection(); s.removeAllRanges(); s.addRange(range.cloneRange()); };
-    select();
-    const want = normLines(text), beforeTxt = root.innerText, beforeN = occ(normLines(beforeTxt), want);
-    const good = () => { const n = normLines(root.innerText); return mode === 'substituir' ? n.includes(want) : occ(n, want) > beforeN; };
-    const changed = () => root.innerText !== beforeTxt;
-
-    // 1) colar sintético: editores ricos (CKEditor, TinyMCE, Quill, ProseMirror…) tratam o paste e chamam preventDefault
-    try {
-      const dt = new W.DataTransfer(); dt.setData('text/plain', text); dt.setData('text/html', toHtml(text));
-      const ev = new W.ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true, composed: true});
-      const tgt = (sel && sel.anchorNode && sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel && sel.anchorNode && sel.anchorNode.parentElement) || root;
-      (root.contains(tgt) ? tgt : root).dispatchEvent(ev);
-      if (ev.defaultPrevented){
-        for (let i = 0; i < 8 && !good(); i++) await sleep(60);
-        if (good()) return {ok: true, metodo: 'paste'};
-        if (changed()) return {ok: true, metodo: 'paste', aviso: 'texto inserido pelo editor, confira as quebras de linha'};
-        select();
-      }
-    } catch (e){}
-    // 2) insertText nativo (Chrome converte \n em parágrafos; dispara beforeinput/input)
-    let ok = false;
-    try { ok = doc.execCommand('insertText', false, text); } catch (e){}
-    if (ok && good()) return {ok: true, metodo: 'insertText'};
-    if (ok && changed()){ await sleep(80); if (good()) return {ok: true, metodo: 'insertText'}; return {ok: true, metodo: 'insertText', aviso: 'confira as quebras de linha'}; }
-    // 3) insertHTML com <br>
-    select();
-    try { ok = doc.execCommand('insertHTML', false, toHtml(text)); } catch (e){ ok = false; }
-    if (ok && changed()) return {ok: true, metodo: 'insertHTML'};
-    // 4) inserção manual via Range
-    try {
+    const restaurar = () => {
+      if (root.innerHTML !== snap) root.innerHTML = snap;
+      const a = deCaminho(root, ini), b = deCaminho(root, fim);
+      range = doc.createRange();
+      if (a && b){ try { range.setStart(a.node, a.off); range.setEnd(b.node, b.off); } catch (e){ range.selectNodeContents(root); range.collapse(false); } }
+      else { range.selectNodeContents(root); if (mode !== 'substituir') range.collapse(false); }
       select();
+    };
+    select();
+    const w = linhasTexto(text);
+    const n0 = mode === 'substituir' ? 0 : ocorr(linhasDe(root), w);
+    const good = () => ocorr(linhasDe(root), w) > n0;
+    const changed = () => root.innerHTML !== snap;
+    const tentativas = [];
+
+    const insertHTML = f => doc.execCommand('insertHTML', false, toHtml(text, f));
+    const porRange = f => {
       const r = W.getSelection().getRangeAt(0); r.deleteContents();
       const frag = doc.createDocumentFragment(); let lastNode = null;
-      text.split('\n').forEach((l, i) => { if (i) frag.appendChild(lastNode = doc.createElement('br')); if (l) frag.appendChild(lastNode = doc.createTextNode(l)); });
+      const ls = text.replace(/^\n+|\n+$/g, '').split('\n');
+      if (f === 'p') ls.forEach(l => { const p = doc.createElement('p'); if (l.trim()) p.textContent = l; else p.innerHTML = '&nbsp;'; frag.appendChild(lastNode = p); });
+      else ls.forEach((l, i) => { if (i) frag.appendChild(lastNode = doc.createElement('br')); if (l) frag.appendChild(lastNode = doc.createTextNode(l)); });
       r.insertNode(frag);
       if (lastNode){ r.setStartAfter(lastNode); r.collapse(true); const s = W.getSelection(); s.removeAllRanges(); s.addRange(r); }
-      fire(root, 'input', {inputType: 'insertFromPaste', data: text});
-      if (changed()) return {ok: true, metodo: 'range'};
-    } catch (e){}
-    return {ok: false, erro: 'o editor não aceitou o texto'};
+      fire(root, 'input', {inputType: 'insertFromPaste'});
+      return true;
+    };
+    const colar = f => {
+      const dt = new W.DataTransfer(); dt.setData('text/plain', text); dt.setData('text/html', toHtml(text, f));
+      const ev = new W.ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true, composed: true});
+      const s = W.getSelection(), an = s && s.anchorNode;
+      const tgt = (an && an.nodeType === 1 ? an : an && an.parentElement) || root;
+      (root.contains(tgt) ? tgt : root).dispatchEvent(ev);
+      return ev.defaultPrevented; // só vale se um editor tratou o paste
+    };
+    // ordem: o primeiro que comprovadamente mantém as quebras ganha; os outros são desfeitos
+    const estrategias = [
+      ['insertHTML <' + formato + '>', () => insertHTML(formato)],
+      ['range <' + formato + '>', () => porRange(formato)],
+      ['insertHTML <' + outro + '>', () => insertHTML(outro)],
+      ['paste (editor)', () => colar(formato), true],
+      ['insertText', () => doc.execCommand('insertText', false, text)],
+    ];
+    for (const [nome, fn, assinc] of estrategias){
+      let r = false;
+      try { r = fn(); } catch (e){ r = false; }
+      if (r && assinc) for (let i = 0; i < 8 && !good(); i++) await sleep(60);
+      const ok = r && good();
+      tentativas.push({estrategia: nome, executou: !!r, mudou: changed(), quebrasOk: !!ok});
+      if (ok) return {ok: true, metodo: nome, tentativas};
+      restaurar();
+    }
+    return {ok: false, motivo: 'quebras', erro: 'o editor não manteve as quebras de linha', tentativas};
   }
 
   const MARCA = 'data-laudos-ris-alvo';
@@ -214,7 +280,7 @@
 
   /* ---------- API usada pelo background (chrome.scripting.executeScript, mesmo mundo isolado) ---------- */
   window.__laudosRis = {
-    versao: 1,
+    versao: 2,
     probe(){
       hook(document);
       const a = deepActive(document), ar = editableRoot(a), l = lastAlive(), big = largest();
@@ -235,7 +301,24 @@
       try { c.el.setAttribute(MARCA, '1'); } catch (e){}
       return {ok: true, campo: kind(c.el), via: c.via, rico: !isTextControl(c.el)};
     },
-    async insert(text, mode){
+    // estrutura do campo escolhido (sem conteúdo), para o diagnóstico
+    descrever(){
+      hook(document);
+      const c = escolher();
+      if (!c) return {campo: null};
+      const el = c.el, cad = [];
+      for (let w = el.ownerDocument.defaultView, i = 0; w && w !== window && i < 8; i++){
+        let fe = null; try { fe = w.frameElement; } catch (e){}
+        if (!fe) break;
+        cad.unshift((fe.tagName.toLowerCase()) + (fe.id ? '#' + fe.id : '') + (fe.name ? '[name=' + fe.name + ']' : ''));
+        w = fe.ownerDocument.defaultView;
+      }
+      const conta = sel => { try { return el.querySelectorAll(sel).length; } catch (e){ return 0; } };
+      return {campo: kind(el), via: c.via, tag: el.tagName.toLowerCase(), id: el.id || '', classes: String(el.className || '').split(/\s+/).filter(Boolean).slice(0, 6),
+        contenteditable: el.getAttribute('contenteditable'), designMode: el.ownerDocument.designMode, dentroDeIframes: cad,
+        estrutura: isTextControl(el) ? {linhas: String(el.value).split('\n').length} : {p: conta('p'), br: conta('br'), div: conta('div'), span: conta('span'), table: conta('table')}};
+    },
+    async insert(text, mode, formato){
       try {
         hook(document);
         text = String(text).replace(/\r\n?/g, '\n');
@@ -243,12 +326,11 @@
         pendente = null;
         if (!c) return {ok: false, motivo: 'sem-campo'};
         const el = c.el, via = c.via;
-        try { el.removeAttribute(MARCA); } catch (e){}
         // campo nunca clicado: o cursor "natural" é o início; inserir no fim é mais seguro
         if (via === 'maior' && isTextControl(el) && mode !== 'substituir' && document.activeElement !== el){ try { el.setSelectionRange(el.value.length, el.value.length); } catch (e){} }
-        const r = isTextControl(el) ? insertTextControl(el, text, mode) : await insertEditable(el, text, mode, via);
+        const r = isTextControl(el) ? insertTextControl(el, text, mode) : await insertEditable(el, text, mode, via, formato);
           if (r.ok){ last = {el, ts: Date.now(), range: null}; saveRange(el.ownerDocument); }
-        return Object.assign({campo: kind(el), via}, r, r.ok ? {} : {motivo: 'falhou'});
+        return Object.assign({campo: kind(el), via}, r.ok ? {} : {motivo: 'falhou'}, r);
       } catch (e){ return {ok: false, motivo: 'erro', erro: String(e && e.message || e)}; }
     },
   };

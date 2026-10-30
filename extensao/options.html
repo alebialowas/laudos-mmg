@@ -14,6 +14,8 @@
   button.rm{background:transparent; color:#b91c1c; border:1px solid #e5e7eb; padding:3px 9px;}
   .row{display:flex; gap:8px;} label{display:block; margin:6px 0; cursor:pointer;}
   #msg{min-height:1.3em; font-size:.88rem; color:#047857;} #msg.err{color:#b91c1c;}
+  #diag{width:100%; min-height:220px; font:12px/1.4 ui-monospace,Menlo,Consolas,monospace; border:1px solid #d1d5db; border-radius:8px; padding:8px; box-sizing:border-box; margin-top:8px;}
+  button.sec{background:#fff; color:#2563eb; border:1px solid #2563eb;}
 </style>
 </head>
 <body>
@@ -29,6 +31,16 @@
 <label><input type="radio" name="modo" value="cursor"> Inserir na posição do cursor (padrão)</label>
 <label><input type="radio" name="modo" value="substituir"> Substituir todo o conteúdo do campo</label>
 <label><input type="checkbox" id="focar"> Focar a aba do RIS após enviar</label>
+
+<h2>Formato da quebra de linha</h2>
+<label><input type="radio" name="formato" value="p"> Parágrafos (<code>&lt;p&gt;</code>), uma linha por parágrafo (padrão)</label>
+<label><input type="radio" name="formato" value="br"> Quebras (<code>&lt;br&gt;</code>) dentro do parágrafo</label>
+<p class="hint">Vale para editores ricos (TinyMCE do Mobilemed, CKEditor etc.). Em caixas de texto simples o texto vai com quebras normais. A extensão confere se as quebras ficaram; se o editor as perder, tenta o outro formato e outros métodos, e só então avisa.</p>
+
+<h2>Diagnóstico do campo</h2>
+<p class="hint">Se o texto não entrar direito, abra o laudo no RIS, clique no campo do laudo e depois clique abaixo. O resultado mostra só a estrutura (editor, versão, plugins, configuração, endereço do site e método de inserção), nunca o texto do laudo ou dados do paciente. Copie e envie para quem mantém a extensão.</p>
+<div class="row"><button id="diagBtn">Diagnosticar a aba do RIS</button><button id="diagCopiar" class="sec" disabled>Copiar resultado</button></div>
+<textarea id="diag" readonly placeholder="O resultado aparece aqui."></textarea>
 
 <h2>Atalho</h2>
 <p class="hint">Alt+Shift+L envia o laudo (no Laudos MMG ou em qualquer aba, inclusive com o RIS na frente). Para mudar: <code>chrome://extensions/shortcuts</code>.</p>
