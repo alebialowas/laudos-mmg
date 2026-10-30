@@ -123,6 +123,9 @@
   .copy-main{font-size:1rem; padding:11px 20px; flex:1; min-width:200px;}
   .copy-main .kb{font-size:.7rem; opacity:.75; font-weight:500; margin-left:6px;}
   .copy-main.done{background:var(--ok);}
+  [hidden]{display:none !important;}
+  .btn.ris{background:var(--ok); color:#fff;}
+  .btn.ris.done{filter:brightness(1.12);}
   .fab{display:none; position:fixed; right:16px; bottom:16px; z-index:30; box-shadow:0 4px 14px rgba(0,0,0,.25); padding:12px 18px; font-size:.95rem;}
   @media (max-width:1250px){ .fab{display:block;} }
   .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:9px 16px; border-radius:8px; font-size:.85rem; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50;}
@@ -216,6 +219,7 @@
         <div class="tt">Laudo</div>
         <span class="pill" id="statePill">—</span>
         <button class="btn" id="copyTopBtn" title="Ctrl+Shift+C" style="padding:5px 11px">Copiar</button>
+        <button class="btn ris" id="risTopBtn" hidden title="Enviar ao RIS (Alt+Shift+L)" style="padding:5px 11px">Enviar ao RIS</button>
       </div>
       <textarea id="report" spellcheck="true"></textarea>
       <div class="edited-banner" id="editBanner">Texto editado à mão: os próximos cliques são aplicados por cima da sua edição sempre que possível (Desfazer recupera).</div>
@@ -224,6 +228,7 @@
       </div>
       <div class="pv-f">
         <button class="btn copy-main" id="copyBtn" title="Ctrl+Shift+C ou Ctrl+Enter">Copiar laudo <span class="kb">Ctrl+Shift+C</span></button>
+        <button class="btn ris" id="risBtn" hidden title="Enviar o laudo ao campo do laudo no RIS aberto em outra aba (Alt+Shift+L) — extensão Laudos → RIS">Enviar ao RIS <span class="kb">Alt+Shift+L</span></button>
         <button class="btn sec" id="undoBtn" title="Desfazer (Alt+Z)">↶ Desfazer</button>
         <button class="btn sec" id="resetBtn" title="Recarregar o laudo normal do perfil (Alt+R)">Resetar</button>
         <button class="btn ghost" id="clearBtn" title="Ctrl+Shift+L" style="color:var(--danger)">Limpar</button>
@@ -234,9 +239,10 @@
 
 <div class="modal-bg" id="helpModal"><div class="modal">
   <h3>Como usar</h3>
-  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica; o <b>contorno do nódulo</b> se escolhe no seletor da própria linha), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Há um único botão <b>Nódulo</b> nos dois perfis: o contorno (SISCAN: regular / lobulado / irregular / espiculado; BI-RADS: forma e margem) se troca na linha do achado e a frase e a categoria se atualizam. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>categoria de cada mama é automática</b> pelos achados (vale a mais grave; recalcula ao inserir, remover ou mudar o lado). Clique numa categoria (ou edite a linha de classificação no texto) para fixá-la à mão: a mama fica <b>manual</b>, achados novos não a alteram e aparece “automática seria X” se divergir; <b>↺ automático</b> devolve ao automático. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas. Cada achado inserido tem seu seletor de lateralidade <b>D / E / Bil</b>: ao trocar, o achado muda de mama no laudo e a sugestão de categoria se recalcula (o lado do topo vale só para novos achados).</p>
+  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) <b>BI-RADS</b>: escolha a variante à esquerda (ela substitui o texto inteiro), depois o <b>lado</b> (D / E / Bil) e clique nos achados. <b>SISCAN</b>: é uma <b>máscara única</b> (abre no normal B2 densa); cada mama tem seu bloco com pele, tipo, achados (+ Nódulo, + Microcalcificações… quantos quiser, entram na ordem clínica; o <b>contorno do nódulo</b> se escolhe no seletor da própria linha), linfonodos e achados benignos. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Há um único botão <b>Nódulo</b> nos dois perfis: o contorno (SISCAN: regular / lobulado / irregular / espiculado; BI-RADS: forma e margem) se troca na linha do achado e a frase e a categoria se atualizam. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>categoria de cada mama é automática</b> pelos achados (vale a mais grave; recalcula ao inserir, remover ou mudar o lado). Clique numa categoria (ou edite a linha de classificação no texto) para fixá-la à mão: a mama fica <b>manual</b>, achados novos não a alteram e aparece “automática seria X” se divergir; <b>↺ automático</b> devolve ao automático. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado pela internet: tudo roda neste navegador (o botão <b>Enviar ao RIS</b>, que só aparece com a extensão Laudos → RIS, passa o texto direto para a aba do RIS, sem guardar nada) e só as preferências (tema, fonte, perfil) ficam salvas. Cada achado inserido tem seu seletor de lateralidade <b>D / E / Bil</b>: ao trocar, o achado muda de mama no laudo e a sugestão de categoria se recalcula (o lado do topo vale só para novos achados).</p>
   <table>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar laudo (texto limpo para o RIS)</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Enviar ao RIS (só com a extensão Laudos → RIS instalada)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>E</kbd> / <kbd>B</kbd></td><td>Lado direito / esquerdo / bilateral</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Variante de laudo BI-RADS (1 = primeira)</td></tr>
     <tr><td><kbd>Alt</kbd>+<kbd>P</kbd></td><td>Trocar perfil</td></tr>
@@ -751,6 +757,40 @@ function copy(){
   else { fallbackCopy(t) ? done() : toast('Não foi possível copiar — selecione e use Ctrl+C'); }
 }
 $('copyBtn').onclick = copy; $('copyTopBtn').onclick = copy; $('copyFab').onclick = copy;
+
+/* ---------- enviar ao RIS (extensão Laudos → RIS) ----------
+   A extensão marca o elemento html com data-laudos-ris="1" e avisa por postMessage; o botão só aparece com ela.
+   O texto enviado é exatamente o do Copiar (cleanText); também vai para a área de transferência. Nada é guardado. */
+let risOn = false, risSeq = 0, risWait = null;
+const risOrigin = () => (location.origin && location.origin !== 'null') ? location.origin : '*';
+function risDetect(){
+  if (risOn || document.documentElement.dataset.laudosRis !== '1') return;
+  risOn = true; $('risBtn').hidden = false; $('risTopBtn').hidden = false;
+}
+function risDone(ok){ const b = $('risBtn'); b.classList.toggle('done', ok); b.firstChild.textContent = ok ? '✓ Enviado ' : 'Enviar ao RIS '; if (ok) setTimeout(() => { b.classList.remove('done'); b.firstChild.textContent = 'Enviar ao RIS '; }, 1400); }
+function sendRis(){
+  if (!risOn) return;
+  const t = cleanText(ta.value); lastCopied = t;
+  if (!t){ toast('Nada para enviar'); return; }
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => {}); } catch (e){}
+  const id = ++risSeq;
+  clearTimeout(risWait); risWait = setTimeout(() => toast('A extensão Laudos → RIS não respondeu — texto copiado; cole no RIS com Ctrl+V', 4500), 10000);
+  toast('Enviando ao RIS…');
+  window.postMessage({type: 'LAUDOS_ENVIAR_RIS', id, texto: t}, risOrigin());
+}
+window.addEventListener('message', e => {
+  if (e.source !== window || !e.data || typeof e.data !== 'object') return;
+  const d = e.data;
+  if (d.type === 'LAUDOS_RIS_PRESENTE') risDetect();
+  else if (d.type === 'LAUDOS_RIS_PEDIR') sendRis();
+  else if (d.type === 'LAUDOS_RIS_RESULTADO' && d.id === risSeq){
+    clearTimeout(risWait); risDone(!!d.ok);
+    const warn = d.ok && /__/.test(lastCopied || '') ? ' — atenção: há campos vazios (__)' : '';
+    toast(String(d.msg || (d.ok ? 'Enviado ao RIS' : 'Não foi possível enviar — texto copiado')) + warn, d.ok ? 2200 : 5000);
+  }
+});
+$('risBtn').onclick = sendRis; $('risTopBtn').onclick = sendRis;
+risDetect();
 $('undoBtn').onclick = doUndo;
 function reset(){ pushUndo(); S[prof] = PROF[prof].base(); refresh(true); toast('Laudo normal recarregado'); }
 $('resetBtn').onclick = reset;
@@ -758,7 +798,7 @@ $('clearBtn').onclick = () => { pushUndo(); ta.value = ''; updStatus(); ta.focus
 $('optClean').checked = LS.get('clean', true); $('optClean').onchange = () => LS.set('clean', $('optClean').checked);
 
 /* ---------- tema / fonte / ajuda ---------- */
-function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); }
+function toast(m, ms){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), ms || 1800); }
 function applyTheme(){ const t = LS.get('theme', ''); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
 $('themeBtn').onclick = () => { const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); LS.set('theme', dark ? 'light' : 'dark'); applyTheme(); };
 const FS = [14, 15, 16, 17, 18];
@@ -774,6 +814,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && k.toLowerCase() === 'c'){ e.preventDefault(); copy(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'Enter'){ e.preventDefault(); copy(); return; }
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && k.toLowerCase() === 'l'){ e.preventDefault(); $('clearBtn').click(); return; }
+  if (e.altKey && e.shiftKey && !e.ctrlKey && code === 'KeyL'){ e.preventDefault(); sendRis(); return; } // Enviar ao RIS (mesmo atalho da extensão)
   if (e.altKey && !e.ctrlKey){
     if (code === 'KeyZ'){ e.preventDefault(); doUndo(); return; }
     if (code === 'KeyR'){ e.preventDefault(); reset(); return; }
@@ -788,7 +829,7 @@ document.addEventListener('keydown', e => {
 
 /* ---------- init ---------- */
 window.__MMG__ = {S, DATA, BTN, get prof(){ return prof; }, get side(){ return side; }, render: () => PROF[prof].render(st()), sug: x => PROF[prof].sug(st(), x),
-  cleanText, merge3, get lastCopied(){ return lastCopied; }, undoDepth: () => undo.length};
+  cleanText, merge3, get lastCopied(){ return lastCopied; }, get risOn(){ return risOn; }, sendRis, undoDepth: () => undo.length};
 applyTheme(); applyFont(); updUndo();
 refresh(true);
 })();

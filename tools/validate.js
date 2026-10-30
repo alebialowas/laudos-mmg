@@ -461,7 +461,66 @@ EXP.variants.forEach(([name, recipe]) => {
   const A = boot(); A.click('#copyBtn'); t('Copiar BI-RADS normal = texto exato', A.w.__clip === BR_NORMAL);
 }
 
+/* ---------- 13b. Enviar ao RIS (extensão Laudos → RIS) ---------- */
+{
+  // sem extensão: botão oculto e Alt+Shift+L não faz nada
+  const N = boot(), nb = N.d.getElementById('risBtn'), nt = N.d.getElementById('risTopBtn');
+  t('RIS: botão "Enviar ao RIS" existe ao lado de Copiar', !!nb && nb.parentElement === N.d.getElementById('copyBtn').parentElement && !!nt);
+  t('RIS: sem extensão o botão fica oculto', nb.hidden === true && nt.hidden === true && N.w.__MMG__.risOn === false);
+  const posted = []; N.w.addEventListener('message', e => { if (e.data && e.data.type === 'LAUDOS_ENVIAR_RIS') posted.push(e.data); });
+  N.prof('siscan'); N.run(RECIPE['Nód DIR']); const r0 = N.R();
+  N.d.dispatchEvent(new N.w.KeyboardEvent('keydown', {key: 'L', code: 'KeyL', altKey: true, shiftKey: true, bubbles: true}));
+  t('RIS: sem extensão Alt+Shift+L não envia nem altera o laudo', N.R() === r0 && posted.length === 0);
+  winMsg(N.w, {type: 'LAUDOS_RIS_PRESENTE'});
+  t('RIS: mensagem sem a marca data-laudos-ris não mostra o botão', nb.hidden === true);
+  t('RIS: sem erros de JS (sem extensão)', N.errs.length === 0, N.errs.join('; '));
+}
+function bootRis(){
+  // simula a extensão: marca o <html> antes dos scripts da página (como o content script em document_start)
+  const errs = [];
+  const dom = new JSDOM(HTML.replace(/<html\b/i, '<html data-laudos-ris="1"'), {runScripts: 'dangerously', url: 'file:///laudos-mmg/index.html', pretendToBeVisual: true,
+    beforeParse(w){ w.__clip = null; w.onerror = m => errs.push(String(m));
+      Object.defineProperty(w.navigator, 'clipboard', {value: {writeText: x => { w.__clip = x; return Promise.resolve(); }}});
+      w.__posted = []; w.addEventListener('message', e => { if (e.data && e.data.type === 'LAUDOS_ENVIAR_RIS') w.__posted.push(e.data); }); }});
+  return {w: dom.window, d: dom.window.document, errs};
+}
+function winMsg(w, data){ w.dispatchEvent(new w.MessageEvent('message', {data, source: w, origin: w.location.origin})); } // como window.postMessage do content script (source === window)
+const tick = () => new Promise(r => setTimeout(r, 30));
+(async () => {
+  const E = bootRis(), b = E.d.getElementById('risBtn');
+  t('RIS: com data-laudos-ris="1" o botão aparece', b.hidden === false && E.d.getElementById('risTopBtn').hidden === false && E.w.__MMG__.risOn === true);
+  // mesma receita, mesmo texto do Copiar
+  const A = boot(); A.prof('siscan'); A.run(RECIPE['Micro DIR']); A.click('#copyBtn'); const copied = A.w.__clip;
+  E.d.querySelector('#profSeg [data-v="siscan"]').click();
+  const ta = E.d.getElementById('report'); ta.value = A.R(); ta.dispatchEvent(new E.w.Event('input', {bubbles: true}));
+  b.click(); await tick();
+  const p = E.w.__posted;
+  t('RIS: clique envia 1 postMessage LAUDOS_ENVIAR_RIS', p.length === 1, JSON.stringify(p.map(x => x.type)));
+  t('RIS: payload = exatamente o texto do Copiar', p[0] && p[0].texto === copied && typeof copied === 'string' && copied.length > 100);
+  t('RIS: também copia o mesmo texto para a área de transferência', E.w.__clip === copied);
+  // resposta da extensão vira toast
+  winMsg(E.w, {type: 'LAUDOS_RIS_RESULTADO', id: p[0] && p[0].id, ok: true, status: 'enviado', msg: 'Enviado ao Mobilemed'}); await tick();
+  t('RIS: toast "Enviado ao Mobilemed"', E.d.getElementById('toast').textContent === 'Enviado ao Mobilemed');
+  E.d.dispatchEvent(new E.w.KeyboardEvent('keydown', {key: 'L', code: 'KeyL', altKey: true, shiftKey: true, bubbles: true})); await tick();
+  t('RIS: Alt+Shift+L envia o mesmo texto (sem mexer no laudo)', p.length === 2 && p[1].texto === copied && ta.value === A.R());
+  winMsg(E.w, {type: 'LAUDOS_RIS_RESULTADO', id: p[1] && p[1].id, ok: false, status: 'sem-aba', msg: 'Nenhuma aba do RIS aberta — copiado para a área de transferência'}); await tick();
+  t('RIS: toast de falha (sem aba do RIS)', /^Nenhuma aba do RIS aberta/.test(E.d.getElementById('toast').textContent));
+  winMsg(E.w, {type: 'LAUDOS_RIS_PEDIR'}); await tick();
+  t('RIS: pedido do atalho da extensão (LAUDOS_RIS_PEDIR) envia o laudo', p.length === 3 && p[2].texto === copied);
+  E.d.querySelector('#profSeg [data-v="birads"]').click(); const C = boot(); C.click('#copyBtn'); b.click(); await tick();
+  t('RIS: BI-RADS normal enviado = texto exato do Copiar', p.length === 4 && p[3].texto === C.w.__clip && C.w.__clip === BR_NORMAL);
+  t('RIS: sem erros de JS (com extensão)', E.errs.length === 0, E.errs.join('; '));
+  // anúncio tardio (content script depois do carregamento)
+  const L = boot(); L.d.documentElement.dataset.laudosRis = '1'; winMsg(L.w, {type: 'LAUDOS_RIS_PRESENTE'}); await tick();
+  t('RIS: anúncio tardio por postMessage mostra o botão', L.d.getElementById('risBtn').hidden === false);
+  t('RIS: envio não grava nada (sem localStorage/LS.set/cookie no código de envio)', !/localStorage|LS\.set|cookie|indexedDB/.test(E.w.__MMG__.sendRis.toString()));
+  finish();
+})();
+
+function finish(){
 /* ---------- 14. resultado ---------- */
 const total = pass + fail;
 console.log((fail ? 'FALHOU' : 'OK') + ': ' + pass + '/' + total + ' testes passaram');
 if (fail){ fails.forEach(f => console.log('  ✗ ' + f)); process.exit(1); }
+process.exit(0); // não esperar timers pendentes das janelas jsdom
+}

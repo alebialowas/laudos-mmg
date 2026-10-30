@@ -16,6 +16,10 @@ Nenhum dado de paciente; tudo roda no navegador. Nada publicado.
 - SISCAN: "Obs" de ultrassonografia entra automaticamente se alguma mama for densa (Predominantemente densa / Densa) e sai se nenhuma for; botão **BI-RADS 1** remove os achados benignos e ajusta categoria/recomendação.
 - Copiar (RIS Mobilemed) com limpeza de espaços; Desfazer (Alt+Z); Resetar (Alt+R); edição manual preservada.
 
+## Enviar ao RIS (extensão do Chrome)
+- `extensao/`: extensão privada **Laudos → RIS** (Manifest V3; instalar com “Carregar sem compactação”, ver `extensao/LEIAME.md`; zip em `extensao/laudos-ris-extensao.zip`).
+- Com a extensão instalada, aparece **Enviar ao RIS** ao lado de Copiar (atalho **Alt+Shift+L**). Ele manda o mesmo texto do Copiar para o campo do laudo na aba do Mobilemed (`*.mobilemed.com.br`) e também copia para a área de transferência. Sem a extensão o botão fica oculto. Nada é guardado.
+
 ## Estrutura
 - `tools/template.html`: HTML/CSS/JS. `tools/build.py`: dados + gera `index.html`, `tools/expected_siscan.json`, `source/corrections-applied.json`.
 - `tools/validate.js`: testes jsdom (`node tools/validate.js`).
