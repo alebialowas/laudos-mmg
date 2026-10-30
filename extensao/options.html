@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Laudos → RIS — opções</title>
+<style>
+  body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; max-width:720px; margin:24px auto; padding:0 16px; color:#111827;}
+  h1{font-size:1.3rem;} h2{font-size:1.02rem; margin-top:26px;}
+  .hint{color:#6b7280; font-size:.86rem;}
+  ul{list-style:none; padding:0;} li{display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid #e5e7eb; border-radius:8px; margin-bottom:6px;}
+  li code{flex:1;} li .tag{font-size:.72rem; color:#6b7280;}
+  input[type=text]{flex:1; padding:7px 9px; border:1px solid #d1d5db; border-radius:8px; font:inherit;}
+  button{background:#2563eb; color:#fff; border:0; border-radius:8px; padding:7px 13px; font:inherit; font-weight:600; cursor:pointer;}
+  button.rm{background:transparent; color:#b91c1c; border:1px solid #e5e7eb; padding:3px 9px;}
+  .row{display:flex; gap:8px;} label{display:block; margin:6px 0; cursor:pointer;}
+  #msg{min-height:1.3em; font-size:.88rem; color:#047857;} #msg.err{color:#b91c1c;}
+</style>
+</head>
+<body>
+<h1>Laudos → RIS</h1>
+<p class="hint">Envia o laudo do Laudos MMG direto para o campo do laudo do RIS aberto em outra aba. Nada é guardado: o texto só passa pela extensão no momento do envio.</p>
+
+<h2>Endereços do RIS</h2>
+<p class="hint">Padrões de URL das abas do RIS (formato do Chrome, ex.: <code>https://*.mobilemed.com.br/*</code>). Ao adicionar outro endereço o Chrome pede permissão para aquele site.</p>
+<ul id="lista"></ul>
+<div class="row"><input type="text" id="novo" placeholder="https://ris.exemplo.com.br/*" spellcheck="false"><button id="add">Adicionar</button></div>
+
+<h2>Ao enviar</h2>
+<label><input type="radio" name="modo" value="cursor"> Inserir na posição do cursor (padrão)</label>
+<label><input type="radio" name="modo" value="substituir"> Substituir todo o conteúdo do campo</label>
+<label><input type="checkbox" id="focar"> Focar a aba do RIS após enviar</label>
+
+<h2>Atalho</h2>
+<p class="hint">Alt+Shift+L envia o laudo (no Laudos MMG ou em qualquer aba, inclusive com o RIS na frente). Para mudar: <code>chrome://extensions/shortcuts</code>.</p>
+<p id="msg"></p>
+<script src="options.js"></script>
+</body>
+</html>
