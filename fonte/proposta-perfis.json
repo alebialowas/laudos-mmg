@@ -1,0 +1,2402 @@
+{
+ "schema": "laudos-mmg/proposta-perfis@1",
+ "gerado": "2026-10-30 (UTC-3)",
+ "status": "RASCUNHO — não usar em laudo real sem revisão do Alexandre",
+ "app": {
+  "nome": "Laudos MMG",
+  "perfis_no_mesmo_html": true,
+  "seletor_perfil": [
+   "birads2025",
+   "siscan"
+  ],
+  "perfil_padrao": "birads2025",
+  "deploy_previsto": "Vercel laudos-mmg (não publicado)"
+ },
+ "legenda_origem": {
+  "mascara_onelaudos": "texto literal das máscaras OneLaudos/Mobilemed do Alexandre (só ** de markdown removido)",
+  "lexico_acr_v2025": "termo do léxico ACR BI-RADS v2025 (tradução PT proposta — não há tradução oficial do v2025 confirmada)",
+  "siscan_oficial": "texto literal do formulário MS/INCA nº 333 ou do Manual SISCAN",
+  "rascunho": "redação proposta para revisão"
+ },
+ "shared": {
+  "lateralidade": {
+   "opcoes": {
+    "D": {
+     "mama": "mama direita",
+     "Mama": "Mama direita"
+    },
+    "E": {
+     "mama": "mama esquerda",
+     "Mama": "Mama esquerda"
+    },
+    "B": {
+     "mama": "ambas as mamas",
+     "Mama": "Ambas as mamas"
+    }
+   },
+   "regra": "Botão com lado=true pede D/E/B. {mama}/{Mama} recebem o texto do lado. Em B (bilateral) a frase é única, válida para os dois lados."
+  },
+  "campos": {
+   "tam": {
+    "rotulo": "Tamanho (mm)",
+    "tipo": "mm",
+    "formato": "{a} mm ou {a} x {b} mm (ou x {c})",
+    "obrig": true
+   },
+   "hora": {
+    "rotulo": "Hora do relógio",
+    "tipo": "int",
+    "min": 1,
+    "max": 12,
+    "saida": "às {hora} horas"
+   },
+   "quad": {
+    "rotulo": "Quadrante/região",
+    "tipo": "enum",
+    "ref": "localizacao.quadrantes"
+   },
+   "prof": {
+    "rotulo": "Profundidade",
+    "tipo": "enum",
+    "opcoes": [
+     "terço anterior",
+     "terço médio",
+     "terço posterior"
+    ]
+   },
+   "dist": {
+    "rotulo": "Distância do mamilo (cm)",
+    "tipo": "int",
+    "nota": "ACR v2025: distância da base do mamilo ao centro do achado em centímetros inteiros"
+   },
+   "data": {
+    "rotulo": "Data do exame anterior",
+    "tipo": "date",
+    "saida": "dd/mm/aaaa"
+   },
+   "n": {
+    "rotulo": "Quantidade",
+    "tipo": "int"
+   }
+  },
+  "localizacao": {
+   "montagem_birads": "{Mama}, {hora} ({quad}), {prof}, a {dist} cm do mamilo",
+   "montagem_siscan": "{quad_siscan}",
+   "nota_acr_v2025": "Ordem do Summary Form v2025: lado, quadrante e/ou hora (hora preferida), profundidade e/ou distância do mamilo. Qualquer combinação quadrante/hora + profundidade/distância é aceita.",
+   "quadrantes": [
+    {
+     "siscan": "QSL",
+     "extenso": "quadrante superolateral",
+     "siscan_extenso": "Quadrante superior lateral"
+    },
+    {
+     "siscan": "QIL",
+     "extenso": "quadrante inferolateral",
+     "siscan_extenso": "Quadrante inferior lateral"
+    },
+    {
+     "siscan": "QSM",
+     "extenso": "quadrante superomedial",
+     "siscan_extenso": "Quadrante superior medial"
+    },
+    {
+     "siscan": "QIM",
+     "extenso": "quadrante inferomedial",
+     "siscan_extenso": "Quadrante inferior medial"
+    },
+    {
+     "siscan": "UQlat",
+     "extenso": "junção dos quadrantes laterais",
+     "siscan_extenso": "União dos quadrantes laterais"
+    },
+    {
+     "siscan": "UQsup",
+     "extenso": "junção dos quadrantes superiores",
+     "siscan_extenso": "União dos quadrantes superiores"
+    },
+    {
+     "siscan": "UQmed",
+     "extenso": "junção dos quadrantes mediais",
+     "siscan_extenso": "União dos quadrantes mediais"
+    },
+    {
+     "siscan": "UQinf",
+     "extenso": "junção dos quadrantes inferiores",
+     "siscan_extenso": "União dos quadrantes inferiores"
+    },
+    {
+     "siscan": "RRA",
+     "extenso": "região retroareolar",
+     "siscan_extenso": "Região retroareolar"
+    },
+    {
+     "siscan": "RC",
+     "extenso": "região central",
+     "siscan_extenso": "Região central (união de todos os quadrantes)"
+    },
+    {
+     "siscan": "PA",
+     "extenso": "prolongamento axilar",
+     "siscan_extenso": "Prolongamento axilar"
+    }
+   ],
+   "hora_para_quadrante": {
+    "nota": "Convenção do observador de frente para a paciente. Proposta de conversão automática hora→quadrante (rascunho).",
+    "D": {
+     "12": "UQsup",
+     "1": "QSM",
+     "2": "QSM",
+     "3": "UQmed",
+     "4": "QIM",
+     "5": "QIM",
+     "6": "UQinf",
+     "7": "QIL",
+     "8": "QIL",
+     "9": "UQlat",
+     "10": "QSL",
+     "11": "QSL"
+    },
+    "E": {
+     "12": "UQsup",
+     "1": "QSL",
+     "2": "QSL",
+     "3": "UQlat",
+     "4": "QIL",
+     "5": "QIL",
+     "6": "UQinf",
+     "7": "QIM",
+     "8": "QIM",
+     "9": "UQmed",
+     "10": "QSM",
+     "11": "QSM"
+    }
+   }
+  },
+  "regras_template": {
+   "laudo": "Botão role=laudo substitui o texto inteiro do editor.",
+   "substitui": "Frase de achado substitui a frase âncora (frase normal) no mesmo lugar. Se a âncora já foi substituída, a nova frase entra na linha seguinte ao último achado do mesmo grupo. Remover todos os achados do grupo restaura a âncora.",
+   "insere_apos": "Frase entra na linha seguinte à âncora, sem apagá-la (achado benigno que não contradiz a frase normal).",
+   "conclusao": "Bloco de conclusão é exclusivo: escolher outra categoria troca o bloco inteiro (categoria + recomendação).",
+   "escopo_ancora": "No perfil SISCAN as âncoras se repetem por mama: o botão com lado D/E procura a âncora apenas dentro do bloco \"MAMA DIREITA:\" ou \"MAMA ESQUERDA:\" (até a próxima linha em branco). No perfil BI-RADS a âncora é única no laudo.",
+   "perfil": "Seletor de perfil no topo (BI-RADS v2025 | SISCAN). Trocar de perfil recarrega o laudo normal do perfil escolhido (com confirmação se houver edição)."
+  }
+ },
+ "perfis": {
+  "birads2025": {
+   "id": "birads2025",
+   "nome": "BI-RADS® v2025 (ACR, \"6ª edição\")",
+   "estrutura_laudo": [
+    "Indicação",
+    "Comparação",
+    "Técnica",
+    "Densidade mamária",
+    "Achados",
+    "Avaliação",
+    "Recomendação"
+   ],
+   "densidade_singular": {
+    "A": "Densidade mamária: (A) a mama é quase inteiramente adiposa.",
+    "B": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+    "C": "Densidade mamária: (C) a mama é heterogeneamente densa, o que pode ocultar pequenos nódulos.",
+    "D": "Densidade mamária: (D) a mama é extremamente densa, o que reduz a sensibilidade da mamografia."
+   },
+   "exames": [
+    {
+     "id": "mmg",
+     "nome": "MAMOGRAFIA",
+     "path": [
+      "MAMOGRAFIA"
+     ],
+     "variantes": [
+      {
+       "id": "br-normal",
+       "title": "NORMAL (BI-RADS 1)",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: rastreamento (paciente assintomática).\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 1 – Negativo.\n\nRecomendação: rastreamento mamográfico de rotina.",
+       "origem": "rascunho"
+      },
+      {
+       "id": "br-benigno",
+       "title": "BENIGNO (BI-RADS 2)",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: rastreamento (paciente assintomática).\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nAusência de nódulos.\nAusência de calcificações suspeitas.\nCalcificações tipicamente benignas esparsas (vasculares e grosseiras) em ambas as mamas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 2 – Benigno.\n\nRecomendação: rastreamento mamográfico de rotina.",
+       "origem": "rascunho",
+       "nota": "v2025: categoria 2 quando pelo menos um achado benigno é DESCRITO no laudo; 1 quando nenhum é descrito."
+      },
+      {
+       "id": "br-diag",
+       "title": "DIAGNÓSTICA normal (queixa clínica)",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: avaliação diagnóstica — {queixa} na {mama}.\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 1 – Negativo.\n\nRecomendação: rastreamento mamográfico de rotina. A conduta diante da alteração clínica deve ser definida pelo exame físico; mamografia negativa não exclui a necessidade de avaliação complementar (ultrassonografia) ou de tecido.",
+       "origem": "rascunho",
+       "nota": "v2025 orienta categoria 1/2 + recomendação concordante, seguida de frase de conduta clínica para achado palpável com imagem negativa."
+      },
+      {
+       "id": "br-implante",
+       "title": "IMPLANTES (bilateral)",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL COM IMPLANTES\n\nIndicação: rastreamento (paciente assintomática).\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua, complementadas por incidências com deslocamento dos implantes (manobra de Eklund).\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nImplantes mamários {tipo_implante} {posicao_implante}, de contornos regulares, sem sinais mamográficos de ruptura extracapsular.\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 2 – Benigno.\n\nRecomendação: rastreamento mamográfico de rotina.",
+       "origem": "rascunho",
+       "nota": "v2025: Implantes = Special Case (Implants and other forms of augmentation: saline, silicone, other). Mamografia não avalia ruptura intracapsular."
+      },
+      {
+       "id": "br-mastec",
+       "title": "MASTECTOMIA unilateral",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL UNILATERAL — {Mama_restante}\n\nIndicação: rastreamento pós-tratamento de câncer de mama (mastectomia {lado_mastec}).\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital da {mama_restante} nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nStatus pós-mastectomia {lado_mastec}.\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodo axilar de aspecto habitual.\n\nAvaliação: BI-RADS® 2 – Benigno.\n\nRecomendação: rastreamento mamográfico de rotina.",
+       "origem": "rascunho",
+       "nota": "Densidade no singular (FDA Alternative Standard #26, incorporado no v2025): ex. \"a mama é heterogeneamente densa...\". Mastectomia = Special Case v2025. Ver bloco densidade_singular."
+      },
+      {
+       "id": "br-poscir",
+       "title": "PÓS-CIRURGIA conservadora",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: rastreamento pós-tratamento de câncer de mama (cirurgia conservadora {lado_cir}).\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAlterações pós-cirúrgicas na {mama}, com distorção arquitetural e cicatriz cutânea no sítio cirúrgico, estáveis.\nAusência de outras de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 2 – Benigno.\n\nRecomendação: rastreamento mamográfico de rotina.",
+       "origem": "rascunho"
+      },
+      {
+       "id": "br-masc",
+       "title": "MASCULINA / ginecomastia",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: avaliação diagnóstica — {queixa}.\nComparação: sem exames anteriores disponíveis para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nAchados:\nTecido fibroglandular retroareolar {padrao_gineco} na {mama}, compatível com ginecomastia.\nAusência de nódulos.\nAusência de calcificações suspeitas.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 2 – Benigno.\n\nRecomendação: seguimento clínico.",
+       "origem": "rascunho",
+       "nota": "v2025: Gynecomastia = Special Case (\"cisgender males\"). Densidade não se aplica (decisão)."
+      },
+      {
+       "id": "br-zero-prev",
+       "title": "INCOMPLETO – exames anteriores (BI-RADS 0)",
+       "role": "laudo",
+       "text": "MAMOGRAFIA DIGITAL BILATERAL\n\nIndicação: rastreamento (paciente assintomática).\nComparação: exames anteriores não disponíveis; necessários para comparação.\nTécnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.\n\nDensidade mamária: (B) há áreas esparsas de densidade fibroglandular.\n\nAchados:\nAusência de nódulos.\nAusência de calcificações suspeitas.\nAusência de assimetrias ou distorção arquitetural.\nPele e complexo areolopapilar sem alterações.\nLinfonodos axilares de aspecto habitual.\n\nAvaliação: BI-RADS® 0 – Incompleto: necessita de exames anteriores para comparação.\n\nRecomendação: comparação com exame(s) anterior(es).",
+       "origem": "rascunho",
+       "nota": "v2025 separa o 0 em \"necessita avaliação adicional por imagem\" e \"necessita exames anteriores para comparação\" (FDA MQSA 2024)."
+      }
+     ],
+     "grupos": [
+      {
+       "id": "br-ind",
+       "nome": "Indicação (estruturada v2025)",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "ind-rastr",
+         "title": "Rastreamento",
+         "text": "Indicação: rastreamento (paciente assintomática).",
+         "acao": "substitui",
+         "ancora": "Indicação: rastreamento (paciente assintomática).",
+         "origem": "rascunho",
+         "lado": false
+        },
+        {
+         "id": "ind-diag",
+         "title": "Diagnóstica",
+         "text": "Indicação: avaliação diagnóstica — {queixa} na {mama}.",
+         "acao": "substitui",
+         "ancora": "Indicação: rastreamento (paciente assintomática).",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "queixa"
+         ]
+        },
+        {
+         "id": "ind-bi3",
+         "title": "Controle BI-RADS 3",
+         "text": "Indicação: controle de curto intervalo de achado provavelmente benigno (BI-RADS® 3) na {mama}, descrito em exame de {data}.",
+         "acao": "substitui",
+         "ancora": "Indicação: rastreamento (paciente assintomática).",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "data"
+         ]
+        },
+        {
+         "id": "ind-cancer",
+         "title": "Câncer conhecido",
+         "text": "Indicação: câncer de mama comprovado por biópsia na {mama}, antes do tratamento definitivo.",
+         "acao": "substitui",
+         "ancora": "Indicação: rastreamento (paciente assintomática).",
+         "origem": "rascunho",
+         "lado": true
+        },
+        {
+         "id": "ind-postrat",
+         "title": "Pós-tratamento",
+         "text": "Indicação: rastreamento pós-tratamento de câncer de mama ({tratamento} da {mama}).",
+         "acao": "substitui",
+         "ancora": "Indicação: rastreamento (paciente assintomática).",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tratamento"
+         ]
+        }
+       ],
+       "nota": "v2025 introduz \"Structured Exam Indication\": categorias principais asymptomatic screening / diagnostic workup / diagnosis of current breast cancer + subcategorias opcionais. A verbiagem exata em inglês NÃO foi confirmada (manual pago)."
+      },
+      {
+       "id": "br-comp",
+       "nome": "Comparação",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "comp-sem",
+         "title": "Sem prévios",
+         "text": "Comparação: sem exames anteriores disponíveis para comparação.",
+         "acao": "substitui",
+         "ancora": "Comparação: sem exames anteriores disponíveis para comparação.",
+         "origem": "rascunho",
+         "lado": false
+        },
+        {
+         "id": "comp-estavel",
+         "title": "Estável",
+         "text": "Comparação: exame(s) de {data}, sem alterações significativas no intervalo.",
+         "acao": "substitui",
+         "ancora": "Comparação: sem exames anteriores disponíveis para comparação.",
+         "origem": "rascunho",
+         "lado": false,
+         "campos": [
+          "data"
+         ]
+        },
+        {
+         "id": "comp-mudou",
+         "title": "Mudança",
+         "text": "Comparação: exame(s) de {data}; {mudanca}.",
+         "acao": "substitui",
+         "ancora": "Comparação: sem exames anteriores disponíveis para comparação.",
+         "origem": "rascunho",
+         "lado": false,
+         "campos": [
+          "data",
+          "mudanca"
+         ],
+         "nota": "v2025: mudança no tempo vai na comparação, não no descritor (fim de \"assimetria em desenvolvimento\")."
+        }
+       ]
+      },
+      {
+       "id": "br-tec",
+       "nome": "Técnica",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "tec-dm",
+         "title": "2D (DM)",
+         "text": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "acao": "substitui",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": false
+        },
+        {
+         "id": "tec-dbt",
+         "title": "Tomossíntese",
+         "text": "Técnica: tomossíntese mamária (DBT) bilateral com imagens sintetizadas (SM), nas incidências craniocaudal e mediolateral oblíqua.",
+         "acao": "substitui",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": false
+        },
+        {
+         "id": "tec-compl",
+         "title": "Incid. complementares",
+         "text": "Incidências complementares da {mama}: {incidencias}.",
+         "acao": "insere_apos",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "incidencias"
+         ],
+         "nota": "ex.: compressão localizada, magnificação, perfil absoluto (ML/LM)"
+        },
+        {
+         "id": "tec-cad",
+         "title": "CAD/IA",
+         "text": "Utilizado sistema de detecção auxiliada por computador/inteligência artificial como ferramenta de apoio.",
+         "acao": "insere_apos",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": false
+        }
+       ],
+       "nota": "\"Technique\" passou a ser seção obrigatória do laudo no v2025."
+      },
+      {
+       "id": "br-dens",
+       "nome": "Densidade mamária (a–d)",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "dens-a",
+         "title": "A",
+         "text": "Densidade mamária: (A) as mamas são quase inteiramente adiposas.",
+         "acao": "substitui",
+         "ancora": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+         "origem": "lexico_acr_v2025",
+         "lado": false,
+         "nota": "singular: Densidade mamária: (A) a mama é quase inteiramente adiposa."
+        },
+        {
+         "id": "dens-b",
+         "title": "B",
+         "text": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+         "acao": "substitui",
+         "ancora": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+         "origem": "lexico_acr_v2025",
+         "lado": false,
+         "nota": "singular: Densidade mamária: (B) há áreas esparsas de densidade fibroglandular."
+        },
+        {
+         "id": "dens-c",
+         "title": "C",
+         "text": "Densidade mamária: (C) as mamas são heterogeneamente densas, o que pode ocultar pequenos nódulos.",
+         "acao": "substitui",
+         "ancora": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+         "origem": "lexico_acr_v2025",
+         "lado": false,
+         "nota": "singular: Densidade mamária: (C) a mama é heterogeneamente densa, o que pode ocultar pequenos nódulos."
+        },
+        {
+         "id": "dens-d",
+         "title": "D",
+         "text": "Densidade mamária: (D) as mamas são extremamente densas, o que reduz a sensibilidade da mamografia.",
+         "acao": "substitui",
+         "ancora": "Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.",
+         "origem": "lexico_acr_v2025",
+         "lado": false,
+         "nota": "singular: Densidade mamária: (D) a mama é extremamente densa, o que reduz a sensibilidade da mamografia."
+        }
+       ],
+       "nota": "v2025: \"breast composition\" → \"breast density\". Frases conforme FDA 2024; singular permitido em exame unilateral (Alt. Standard #26). Tradução PT = versão CBR 2016 da 5ª ed. (adaptada; conferir com a tradução oficial)."
+      },
+      {
+       "id": "br-nod",
+       "nome": "Nódulo (massa)",
+       "lado": true,
+       "seletores": {
+        "forma": [
+         "oval",
+         "lobulado",
+         "redondo",
+         "irregular"
+        ],
+        "margem": [
+         "circunscritas",
+         "obscurecidas",
+         "indistintas",
+         "espiculadas"
+        ],
+        "densidade": [
+         "contendo gordura",
+         "hipodenso",
+         "isodenso",
+         "hiperdenso"
+        ]
+       },
+       "montagem": "Nódulo {forma}, de margens {margem}, {densidade}, medindo {tam}, {loc}.",
+       "botoes": [
+        {
+         "id": "nod-livre",
+         "title": "Nódulo (montar)",
+         "text": "Nódulo {forma}, de margens {margem}, {densidade}, medindo {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "forma",
+          "margem",
+          "densidade",
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ]
+        },
+        {
+         "id": "nod-circ",
+         "title": "Oval circunscrito",
+         "text": "Nódulo oval, de margens circunscritas, isodenso, medindo {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "0 (rastreamento) / 3 (após avaliação diagnóstica)"
+        },
+        {
+         "id": "nod-espic",
+         "title": "Irregular espiculado",
+         "text": "Nódulo irregular, de margens espiculadas, hiperdenso, medindo {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "4C/5"
+        },
+        {
+         "id": "nod-gord",
+         "title": "Contendo gordura",
+         "text": "Nódulo contendo gordura, de margens circunscritas, medindo {tam}, {loc}, de aspecto benigno ({tipo_gord}).",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "tipo_gord"
+         ],
+         "birads_sugerido": 2,
+         "nota": "tipo_gord: lipoma | cisto oleoso | hamartoma | galactocele"
+        },
+        {
+         "id": "nod-calc",
+         "title": "Calcificado (fibroadenoma)",
+         "text": "Nódulo com calcificações grosseiras, {loc}, compatível com fibroadenoma involuído.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": 2,
+         "nota": "v2025: \"pipoca\" foi incorporado em \"grosseiras\" (coarse)."
+        },
+        {
+         "id": "nod-mult",
+         "title": "Múltiplos bilaterais",
+         "text": "Múltiplos nódulos circunscritos bilaterais, semelhantes entre si, o maior medindo {tam} na {mama_maior}.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": false,
+         "campos": [
+          "tam",
+          "mama_maior"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "nod-dbt1",
+         "title": "Visto só na DBT (1 incid.)",
+         "text": "Nódulo {forma}, de margens {margem}, identificado apenas na incidência {incid} à tomossíntese, medindo {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "forma",
+          "margem",
+          "incid",
+          "tam",
+          "hora",
+          "quad"
+         ],
+         "nota": "v2025: massa pode ser definida em uma única projeção de DBT."
+        }
+       ],
+       "nota": "Forma (v2025): oval, lobulada (reintroduzida), redonda, irregular. Margem: circunscrita, obscurecida, indistinta, espiculada (\"microlobulada\" removida → usar indistinta). Densidade: contendo gordura, baixa, igual, alta. \"hipodenso/isodenso/hiperdenso\" é redação proposta para baixa/igual/alta densidade."
+      },
+      {
+       "id": "br-calcben",
+       "nome": "Calcificações tipicamente benignas",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "calcb-cutaneas",
+         "title": "Cutâneas",
+         "text": "Calcificações cutâneas {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-vasculares",
+         "title": "Vasculares",
+         "text": "Calcificações vasculares {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-grosseiras",
+         "title": "Grosseiras",
+         "text": "Calcificações grosseiras {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-bastao",
+         "title": "Grandes em bastão",
+         "text": "Calcificações grandes em bastão {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-redondas",
+         "title": "Redondas",
+         "text": "Calcificações redondas {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-anel",
+         "title": "Em anel",
+         "text": "Calcificações em anel {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-sedimentadas",
+         "title": "Sedimentadas",
+         "text": "Calcificações sedimentadas (em camadas) {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "calcb-sutura",
+         "title": "De sutura",
+         "text": "Calcificações de sutura {distrib_ben} na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "distrib_ben"
+         ],
+         "birads_sugerido": 2
+        }
+       ],
+       "nota": "v2025: \"pipoca\" e \"distróficas\" → grosseiras; \"puntiformes\" removido (tudo é \"redondas\"); \"leite de cálcio\" → layering (proposta PT: sedimentadas/em camadas); vasculares associadas a maior risco cardiovascular (sem consenso sobre reportar). distrib_ben: esparsas | agrupadas | difusas."
+      },
+      {
+       "id": "br-calcsus",
+       "nome": "Calcificações suspeitas",
+       "lado": true,
+       "seletores": {
+        "morfologia": [
+         "amorfas",
+         "grosseiras heterogêneas",
+         "finas pleomórficas",
+         "finas lineares ou finas lineares ramificadas"
+        ],
+        "distribuicao": [
+         "difusa",
+         "regional",
+         "agrupada",
+         "linear",
+         "segmentar"
+        ]
+       },
+       "botoes": [
+        {
+         "id": "calcs-livre",
+         "title": "Calcificações (montar)",
+         "text": "Calcificações {morfologia}, de distribuição {distribuicao}, ocupando área de {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "morfologia",
+          "distribuicao",
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ]
+        },
+        {
+         "id": "calcs-amorf",
+         "title": "Amorfas agrupadas",
+         "text": "Calcificações amorfas, de distribuição agrupada, ocupando área de {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "4B"
+        },
+        {
+         "id": "calcs-pleo",
+         "title": "Finas pleomórficas",
+         "text": "Calcificações finas pleomórficas, de distribuição agrupada, ocupando área de {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "4B/4C"
+        },
+        {
+         "id": "calcs-lin",
+         "title": "Finas lineares segmentares",
+         "text": "Calcificações finas lineares ramificadas, de distribuição segmentar, ocupando área de {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "4C/5"
+        },
+        {
+         "id": "calcs-redgr",
+         "title": "Redondas agrupadas (grupo único)",
+         "text": "Grupo único de calcificações redondas, ocupando área de {tam}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de calcificações suspeitas.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": "3 (após avaliação diagnóstica com magnificação)",
+         "nota": "v2025: grupo solitário de calcificações redondas é um dos 3 achados típicos de categoria 3."
+        }
+       ]
+      },
+      {
+       "id": "br-assim",
+       "nome": "Assimetrias e distorção",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "as-assim",
+         "title": "Assimetria (1 incid.)",
+         "text": "Assimetria na {mama}, visível apenas na incidência {incid}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "incid",
+          "quad",
+          "prof"
+         ],
+         "birads_sugerido": "0 (rastreamento)"
+        },
+        {
+         "id": "as-focal",
+         "title": "Assimetria focal",
+         "text": "Assimetria focal na {mama}, {loc}, medindo {tam}, sem nódulo, distorção ou calcificações associadas.",
+         "acao": "substitui",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "tam",
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ]
+        },
+        {
+         "id": "as-global",
+         "title": "Assimetria global",
+         "text": "Assimetria global na {mama}, ocupando o {quad}, sem nódulo, distorção ou calcificações suspeitas associadas, compatível com variação da normalidade.",
+         "acao": "substitui",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "quad"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "as-dist",
+         "title": "Distorção arquitetural",
+         "text": "Distorção arquitetural na {mama}, {loc}, sem nódulo definido.",
+         "acao": "substitui",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad",
+          "prof",
+          "dist"
+         ],
+         "birads_sugerido": "4"
+        },
+        {
+         "id": "as-distcir",
+         "title": "Distorção pós-cirúrgica",
+         "text": "Distorção arquitetural na {mama}, {loc}, no sítio de cirurgia prévia, compatível com alteração cicatricial.",
+         "acao": "substitui",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": 2
+        }
+       ],
+       "nota": "\"Assimetria em desenvolvimento\" descontinuada no v2025: descrever como assimetria focal e registrar que é nova/maior na Comparação. Distorção com nódulo/calcificações vira achado secundário."
+      },
+      {
+       "id": "br-secund",
+       "nome": "Achados secundários (v2025)",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "sec-calc",
+         "title": "+ Calcificações no achado",
+         "text": "Associam-se ao achado calcificações {morfologia}.",
+         "acao": "insere_apos",
+         "ancora": null,
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "morfologia"
+         ],
+         "nota": "insere após o último achado primário"
+        },
+        {
+         "id": "sec-dist",
+         "title": "+ Distorção",
+         "text": "Associa-se distorção arquitetural adjacente.",
+         "acao": "insere_apos",
+         "ancora": null,
+         "origem": "rascunho",
+         "lado": true
+        },
+        {
+         "id": "sec-adeno",
+         "title": "+ Adenopatia axilar",
+         "text": "Associa-se linfonodomegalia axilar {mama} de aspecto atípico.",
+         "acao": "insere_apos",
+         "ancora": null,
+         "origem": "rascunho",
+         "lado": true
+        }
+       ],
+       "nota": "Conceito novo v2025: achado secundário = anormalidade associada ao achado primário (que define a conduta)."
+      },
+      {
+       "id": "br-linf",
+       "nome": "Linfonodos",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "lf-intra",
+         "title": "Intramamário normal",
+         "text": "Linfonodo intramamário de aspecto habitual (reniforme, com hilo adiposo) na {mama}, {loc}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de nódulos.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "lf-axnl",
+         "title": "Axilares normais",
+         "text": "Linfonodos axilares de aspecto habitual.",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares de aspecto habitual.",
+         "origem": "rascunho",
+         "lado": false
+        },
+        {
+         "id": "lf-axanor",
+         "title": "Axilar anormal",
+         "text": "Linfonodo(s) axilar(es) {mama} de aspecto atípico, com {alteracao_lf}, o maior medindo {tam}.",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares de aspecto habitual.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "alteracao_lf",
+          "tam"
+         ],
+         "nota": "alteracao_lf: morfologia arredondada | espessamento cortical | perda do hilo adiposo"
+        },
+        {
+         "id": "lf-intranor",
+         "title": "Intramamário anormal",
+         "text": "Linfonodo intramamário de aspecto atípico na {mama}, {loc}, com {alteracao_lf}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad",
+          "alteracao_lf"
+         ]
+        }
+       ],
+       "nota": "v2025: linfonodos viram um único achado (\"Lymph nodes\") com subachados intramamário e axilar; adenopatia axilar saiu de \"associated features\"."
+      },
+      {
+       "id": "br-ductos",
+       "nome": "Ductos dilatados",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "du-mult",
+         "title": "Múltiplos (benigno)",
+         "text": "Múltiplos ductos dilatados na região retroareolar {mama_ou_ambas}, de aspecto benigno.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "birads_sugerido": 2
+        },
+        {
+         "id": "du-sol-ben",
+         "title": "Solitário (assintomática)",
+         "text": "Ducto dilatado solitário na região retroareolar da {mama}, sem achados suspeitos associados.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "birads_sugerido": 2,
+         "nota": "v2025: benigno se assintomática, sem achados suspeitos e não for exame basal"
+        },
+        {
+         "id": "du-sol-sus",
+         "title": "Solitário (suspeito)",
+         "text": "Ducto dilatado solitário na região retroareolar da {mama}, {contexto_duct}.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de assimetrias ou distorção arquitetural.",
+         "origem": "rascunho",
+         "lado": true,
+         "birads_sugerido": "0/4",
+         "nota": "contexto_duct: novo | em paciente sintomática | associado a calcificações"
+        }
+       ]
+      },
+      {
+       "id": "br-assoc",
+       "nome": "Características associadas",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "ac-retpele",
+         "title": "Retração da pele",
+         "text": "Retração da pele na {mama}, {loc}.",
+         "acao": "substitui",
+         "ancora": "Pele e complexo areolopapilar sem alterações.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "quad"
+         ]
+        },
+        {
+         "id": "ac-retmam",
+         "title": "Retração do mamilo",
+         "text": "Retração do mamilo da {mama}.",
+         "acao": "substitui",
+         "ancora": "Pele e complexo areolopapilar sem alterações.",
+         "origem": "lexico_acr_v2025",
+         "lado": true
+        },
+        {
+         "id": "ac-espele",
+         "title": "Espessamento cutâneo",
+         "text": "Espessamento cutâneo {focal_difuso} na {mama} (espessura de {tam}).",
+         "acao": "substitui",
+         "ancora": "Pele e complexo areolopapilar sem alterações.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "focal_difuso",
+          "tam"
+         ],
+         "nota": ">2 mm"
+        },
+        {
+         "id": "ac-trab",
+         "title": "Espessamento trabecular",
+         "text": "Espessamento trabecular na {mama}.",
+         "acao": "insere_apos",
+         "ancora": "Pele e complexo areolopapilar sem alterações.",
+         "origem": "lexico_acr_v2025",
+         "lado": true
+        },
+        {
+         "id": "ac-lescut",
+         "title": "Lesão cutânea",
+         "text": "Lesão cutânea projetada sobre a {mama}, {loc}, marcada no exame.",
+         "acao": "insere_apos",
+         "ancora": "Pele e complexo areolopapilar sem alterações.",
+         "origem": "lexico_acr_v2025",
+         "lado": true,
+         "campos": [
+          "quad"
+         ],
+         "birads_sugerido": 2
+        }
+       ]
+      },
+      {
+       "id": "br-espec",
+       "nome": "Casos especiais / pós-procedimento",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "es-imp-int",
+         "title": "Implante íntegro",
+         "text": "Implante mamário {tipo_implante} {posicao_implante} na {mama}, sem sinais mamográficos de ruptura extracapsular.",
+         "acao": "insere_apos",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "tipo_implante",
+          "posicao_implante"
+         ],
+         "birads_sugerido": 2,
+         "nota": "tipo_implante: de silicone | salino; posicao_implante: retroglandular | retropeitoral"
+        },
+        {
+         "id": "es-imp-rupt",
+         "title": "Ruptura extracapsular",
+         "text": "Implante mamário na {mama} com silicone extracapsular {loc}, compatível com ruptura extracapsular.",
+         "acao": "insere_apos",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "quad"
+         ]
+        },
+        {
+         "id": "es-injet",
+         "title": "Silicone livre/injetável",
+         "text": "Densidades difusas na {mama}, compatíveis com material injetado (silicone livre/biopolímero), que reduzem a sensibilidade do exame.",
+         "acao": "insere_apos",
+         "ancora": "Técnica: mamografia digital bilateral nas incidências craniocaudal e mediolateral oblíqua.",
+         "origem": "rascunho",
+         "lado": true,
+         "nota": "v2025: \"other forms of augmentation\""
+        },
+        {
+         "id": "es-clipe",
+         "title": "Clipe metálico",
+         "text": "Clipe metálico na {mama}, {loc}, no sítio de biópsia prévia.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "es-cisto-ole",
+         "title": "Cisto oleoso / necrose gordurosa",
+         "text": "Cisto oleoso na {mama}, {loc}, compatível com necrose gordurosa.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "campos": [
+          "hora",
+          "quad"
+         ],
+         "birads_sugerido": 2
+        },
+        {
+         "id": "es-gineco",
+         "title": "Ginecomastia",
+         "text": "Tecido fibroglandular retroareolar na {mama}, compatível com ginecomastia.",
+         "acao": "insere_apos",
+         "ancora": "Ausência de nódulos.",
+         "origem": "rascunho",
+         "lado": true,
+         "birads_sugerido": 2
+        }
+       ]
+      }
+     ],
+     "conclusao": {
+      "ancora_inicio": "Avaliação:",
+      "formato": "Avaliação: {titulo}\n\nRecomendação: {recomendacao}",
+      "categorias": [
+       {
+        "cat": "0a",
+        "titulo": "BI-RADS® 0 – Incompleto: necessita de avaliação adicional por imagem",
+        "recomendacao": "Avaliação adicional por imagem ({avaliacao}).",
+        "fonte": "ACR v2025 Summary Form: \"Incomplete: Need Additional Imaging Evaluation — Recall for additional imaging\"",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "0b",
+        "titulo": "BI-RADS® 0 – Incompleto: necessita de exames anteriores para comparação",
+        "recomendacao": "Comparação com exame(s) anterior(es).",
+        "fonte": "ACR v2025 Summary Form: \"Incomplete: Need Prior Mammograms for Comparison — Need comparison to prior examination(s)\"",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "1",
+        "titulo": "BI-RADS® 1 – Negativo",
+        "recomendacao": "Rastreamento mamográfico de rotina.",
+        "risco": "essencialmente 0%",
+        "fonte": "ACR v2025 Summary Form: \"Routine mammography screening\"",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "2",
+        "titulo": "BI-RADS® 2 – Benigno",
+        "recomendacao": "Rastreamento mamográfico de rotina.",
+        "risco": "essencialmente 0%",
+        "fonte": "ACR v2025 Summary Form",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "3",
+        "titulo": "BI-RADS® 3 – Provavelmente benigno",
+        "recomendacao": "Controle mamográfico de curto intervalo (6 meses) da {mama} ou vigilância continuada.",
+        "risco": ">0% e ≤2%",
+        "fonte": "ACR v2025 Summary Form: \"Short-interval (6-month) follow-up or continued surveillance mammography\". Esquema usual 6-6-12(-12) meses (JKSR 2026).",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "4",
+        "titulo": "BI-RADS® 4 – Suspeito",
+        "recomendacao": "Diagnóstico tecidual (biópsia).",
+        "risco": ">2% e <95%",
+        "fonte": "ACR v2025 Summary Form: \"Tissue diagnosis\"",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "4A",
+        "titulo": "BI-RADS® 4A – Baixa suspeita de malignidade",
+        "recomendacao": "Diagnóstico tecidual (biópsia).",
+        "risco": ">2% a ≤10%",
+        "fonte": "ACR v2025 Summary Form",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "4B",
+        "titulo": "BI-RADS® 4B – Moderada suspeita de malignidade",
+        "recomendacao": "Diagnóstico tecidual (biópsia).",
+        "risco": ">10% a ≤50%",
+        "fonte": "ACR v2025 Summary Form",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "4C",
+        "titulo": "BI-RADS® 4C – Alta suspeita de malignidade",
+        "recomendacao": "Diagnóstico tecidual (biópsia).",
+        "risco": ">50% a <95%",
+        "fonte": "ACR v2025 Summary Form",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "5",
+        "titulo": "BI-RADS® 5 – Altamente sugestivo de malignidade",
+        "recomendacao": "Diagnóstico tecidual (biópsia).",
+        "risco": "≥95%",
+        "fonte": "ACR v2025 Summary Form",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       },
+       {
+        "cat": "6",
+        "titulo": "BI-RADS® 6 – Malignidade conhecida comprovada por biópsia",
+        "recomendacao": "Acompanhamento clínico com cirurgião e/ou oncologista e terapia local definitiva (geralmente cirurgia), quando clinicamente apropriado.",
+        "fonte": "ACR v2025 Summary Form / What's New (texto novo da conduta da categoria 6)",
+        "origem": "lexico_acr_v2025 (tradução PT proposta)"
+       }
+      ],
+      "extras": [
+       {
+        "id": "cc-palp",
+        "title": "+ Palpável c/ imagem negativa",
+        "text": "A conduta diante da alteração palpável deve ser definida clinicamente, podendo incluir avaliação cirúrgica e/ou diagnóstico tecidual.",
+        "acao": "insere_apos",
+        "ancora": "Recomendação:",
+        "origem": "rascunho",
+        "lado": false,
+        "nota": "v2025: conduta discordante explícita em frase separada"
+       },
+       {
+        "id": "cc-6extra",
+        "title": "+ Achado adicional na cat. 6",
+        "text": "Recomenda-se ainda {conduta_extra} para o achado adicional na {mama}, não relacionado ao câncer conhecido.",
+        "acao": "insere_apos",
+        "ancora": "Recomendação:",
+        "origem": "rascunho",
+        "lado": true,
+        "nota": "v2025: categoria 6 + frase de conduta para outro achado"
+       },
+       {
+        "id": "cc-porlado",
+        "title": "Avaliação por mama",
+        "text": "Avaliação: mama direita – {cat_D}; mama esquerda – {cat_E}. Avaliação global: {cat_global}.",
+        "acao": "substitui",
+        "ancora": "Avaliação:",
+        "origem": "rascunho",
+        "lado": false,
+        "nota": "Hierarquia v2025 para avaliação global: 5 > 4 > 0 > 6 > 3 > 2 > 1"
+       }
+      ],
+      "hierarquia_global": [
+       "5",
+       "4",
+       "0",
+       "6",
+       "3",
+       "2",
+       "1"
+      ]
+     }
+    }
+   ]
+  },
+  "siscan": {
+   "id": "siscan",
+   "nome": "SISCAN / SISMAMA (máscaras OneLaudos do Alexandre)",
+   "fonte_texto": "/workspace/laudos-mmg/fonte/onelaudos-mascaras-mmg.md (18 máscaras)",
+   "laudo_padrao": "B2 densa",
+   "estrutura_laudo": [
+    "Cabeçalho \"Programa Nacional de Controle do Câncer de Mama\"",
+    "Título MAMOGRAFIA BILATERAL/DIREITA/ESQUERDA",
+    "Número de imagens",
+    "Mama Direita : (Pele, Tipo de mama, [achados], Linfonodos axilares, Achados benignos)",
+    "Mama Esquerda : (idem)",
+    "CLASSIFICAÇÃO RADIOLÓGICA por mama (categoria + recomendação)",
+    "Obs / Observações gerais",
+    "Rodapé \"Laudo estruturado de acordo com o padrão do SISMAMA...\""
+   ],
+   "mapa_mascaras": {
+    "b4 siscan mEsq": "OK (idêntica após normalizar espaços/markdown)",
+    "b4 siscan MD": "OK (idêntica após normalizar espaços/markdown)",
+    "Adiposa sem linfo": "OK (idêntica após normalizar espaços/markdown)",
+    "Densa sem linfo": "OK (idêntica após normalizar espaços/markdown)",
+    "Nód bilat": "OK (idêntica após normalizar espaços/markdown)",
+    "SÓ ESQUERDA": "SEM RECEITA (variante própria)",
+    "SÓ DIREITA": "SEM RECEITA (variante própria)",
+    "Linfonodo": "OK (idêntica após normalizar espaços/markdown)",
+    "B2 adiposa": "OK (idêntica após normalizar espaços/markdown)",
+    "B2 densa": "OK (idêntica após normalizar espaços/markdown)",
+    "Cirurgia": "OK (idêntica após normalizar espaços/markdown)",
+    "Nód ESQ": "OK (idêntica após normalizar espaços/markdown)",
+    "Nód DIR": "OK (idêntica após normalizar espaços/markdown)",
+    "Micro DIR": "OK (idêntica após normalizar espaços/markdown)",
+    "Micro ESQ": "DIFERE: -Mama direita: Categoria 2 BI-RADS - Achados mamográficos benignos | +Mama direita: Categoria BI-RADS 2 - Achados mamográficos benignos",
+    "Assimetria DIR": "OK (idêntica após normalizar espaços/markdown)",
+    "Assimetria ESQ": "OK (idêntica após normalizar espaços/markdown)",
+    "Próteses": "OK (idêntica após normalizar espaços/markdown)"
+   },
+   "receitas": {
+    "B2 adiposa": "Tipo de mama D e E → Predominantemente adiposa; sem Obs",
+    "Densa sem linfo": "Linfonodos D e E → Não visibilizados",
+    "Adiposa sem linfo": "Tipo D → Adiposa; Linfonodos D e E → Não visibilizados (E continua Pred. densa)",
+    "Linfonodo": "Benignos D e E + \", Linfonodo intramamário\"",
+    "Cirurgia": "Benignos D e E + \",\\nDistorção arquitetural por cirurgia\"",
+    "Próteses": "Nº imagens 8; Benignos D e E + cirurgia + \", Implante sem sinais de ruptura\"",
+    "Nód DIR / Nód ESQ": "Nódulo (QSL, 10 mm, regular, parcialmente definido, US Não) após Tipo de mama do lado; categoria do lado → 0 / Complementação com US; sem Obs",
+    "Nód bilat": "Nódulo nos dois lados; categoria D e E → 0; com Obs",
+    "b4 siscan MD / mEsq": "Nódulo irregular no lado; Linfonodos D e E → Não visibilizados; categoria do lado → 4 / Cito-Histo; com Obs",
+    "Micro DIR / Micro ESQ": "Microcalcificações (QSL, arredondadas, agrupadas) após Tipo de mama; categoria do lado → 3 / Controle 6 meses; Obs → \"Observações gerais: Sugere-se magnificação.\" + frase US",
+    "Assimetria DIR / ESQ": "Assimetria focal (QSL) após Tipo de mama; categoria do lado → 0; sem Obs",
+    "SÓ DIREITA / SÓ ESQUERDA": "Variante própria (título unilateral, 2 imagens, outra mama \"não radiografada\", uma só classificação)"
+   },
+   "referencia_formulario_oficial": {
+    "categorias": [
+     {
+      "cat": "0",
+      "texto": "Categoria 0 - Avaliação adicional com ultrassonografia",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Complementação com ultrassonografia"
+      ]
+     },
+     {
+      "cat": "1",
+      "texto": "Categoria 1 - Sem achados mamográficos",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Mamografia a cada 2 anos",
+       "Mamografia em 1 ano"
+      ]
+     },
+     {
+      "cat": "2",
+      "texto": "Categoria 2 - Achados mamográficos benignos",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Mamografia a cada 2 anos",
+       "Mamografia em 1 ano"
+      ]
+     },
+     {
+      "cat": "3",
+      "texto": "Categoria 3 - Achados mamográficos provavelmente benignos",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Controle radiológico em 6 meses",
+       "Controle radiológico em 1 ano"
+      ]
+     },
+     {
+      "cat": "4",
+      "texto": "Categoria 4 - Achados mamográficos suspeitos",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Citopatológico / Histopatológico"
+      ]
+     },
+     {
+      "cat": "5",
+      "texto": "Categoria 5 - Achados mamográficos altamente suspeitos",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Citopatológico / Histopatológico"
+      ]
+     },
+     {
+      "cat": "6",
+      "texto": "Categoria 6 - Achados mamográficos já biopsiados com diagnóstico de câncer",
+      "origem": "siscan_oficial",
+      "recomendacoes_permitidas": [
+       "Terapêutica específica"
+      ]
+     }
+    ],
+    "recomendacoes": [
+     {
+      "texto": "Complementação com ultrassonografia",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Mamografia a cada 2 anos",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Mamografia em 1 ano",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Controle radiológico em 6 meses",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Controle radiológico em 1 ano",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Citopatológico / Histopatológico",
+      "origem": "siscan_oficial"
+     },
+     {
+      "texto": "Terapêutica específica",
+      "origem": "siscan_oficial"
+     }
+    ],
+    "indicacoes": [
+     {
+      "id": "sci-alvo",
+      "title": "Rastreamento – população-alvo",
+      "text": "Indicação clínica: mamografia de rastreamento — população-alvo.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "sci-risco",
+      "title": "Rastreamento – risco elevado",
+      "text": "Indicação clínica: mamografia de rastreamento — população de risco elevado.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "sci-tratada",
+      "title": "Rastreamento – já tratada",
+      "text": "Indicação clínica: mamografia de rastreamento — paciente já tratada de câncer de mama.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "scd-clin",
+      "title": "Diag. – achado no exame clínico",
+      "text": "Indicação clínica: mamografia diagnóstica — achados no exame clínico ({achado_clinico}) na {mama}.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": true
+     },
+     {
+      "id": "scd-bi3",
+      "title": "Diag. – controle cat. 3",
+      "text": "Indicação clínica: mamografia diagnóstica — controle radiológico de lesão categoria BI-RADS® 3.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false,
+      "nota": "SISCAN: categoria 0 bloqueada nesta indicação"
+     },
+     {
+      "id": "scd-cancer",
+      "title": "Diag. – lesão c/ diagnóstico de câncer",
+      "text": "Indicação clínica: mamografia diagnóstica — lesão com diagnóstico de câncer.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "scd-neo",
+      "title": "Diag. – resposta à QT neoadjuvante",
+      "text": "Indicação clínica: mamografia diagnóstica — avaliação de resposta à quimioterapia neoadjuvante.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "scd-rev",
+      "title": "Diag. – revisão de mamografia c/ lesão",
+      "text": "Indicação clínica: mamografia diagnóstica — revisão de mamografia com lesão (categoria {cat_prev}).",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     },
+     {
+      "id": "scd-posbx",
+      "title": "Diag. – controle pós-biópsia benigna",
+      "text": "Indicação clínica: mamografia diagnóstica — controle de lesão após biópsia ou PAAF com resultado benigno.",
+      "acao": "substitui",
+      "ancora": "Indicação clínica: mamografia de rastreamento.",
+      "origem": "siscan_oficial",
+      "lado": false
+     }
+    ],
+    "variantes_rascunho_anteriores": "substituídas pelas máscaras"
+   },
+   "exames": [
+    {
+     "id": "mmg",
+     "nome": "MAMOGRAFIA",
+     "path": [
+      "MAMOGRAFIA"
+     ],
+     "variantes": [
+      {
+       "id": "sc-00",
+       "title": "B2 densa",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos",
+       "padrao": true
+      },
+      {
+       "id": "sc-01",
+       "title": "B2 adiposa",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente adiposa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-02",
+       "title": "Densa sem linfo",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-03",
+       "title": "Adiposa sem linfo",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\nMama Direita :\nPele: Normal\nTipo de mama: Adiposa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-04",
+       "title": "Linfonodo",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas, Linfonodo intramamário\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos:  Calcificações tipicamente benignas, Linfonodo intramamário\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-05",
+       "title": "Cirurgia",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-06",
+       "title": "Próteses",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 8\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas,\nDistorção arquitetural por cirurgia, Implante sem sinais de ruptura\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-07",
+       "title": "Nód DIR",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-08",
+       "title": "Nód ESQ",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-09",
+       "title": "Nód bilat",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: regular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-10",
+       "title": "Micro DIR",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 3 - Achados mamográficos provalvemente benignos\nRecomendação: Controle radiológico em 6 meses\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObservações gerais:   Sugere-se magnificação.\n A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-11",
+       "title": "Micro ESQ",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nMicrocalcificações: Localização QSL  forma: arredondadas distribuição: agrupadas\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria 2 BI-RADS - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 3 - Achados mamográficos provalvemente benignos\nRecomendação: Controle radiológico em 6 meses\n\nObservações gerais:   Sugere-se magnificação.\nA ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos",
+       "nota": "texto original tem \"Categoria 2 BI-RADS\" (ordem invertida) na mama direita — mantido literal"
+      },
+      {
+       "id": "sc-12",
+       "title": "Assimetria DIR",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-13",
+       "title": "Assimetria ESQ",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nAssimetria focal: Localização: QSL\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-14",
+       "title": "b4 siscan MD",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\n\nMama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-15",
+       "title": "b4 siscan mEsq",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA BILATERAL\n\nNúmero de imagens: 4\n\nMama Direita :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nNódulo: Localização: QSL Tamanho (em mm) 10 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia? Não\nLinfonodos axilares: Não visibilizados\nAchados benignos: Calcificações tipicamente benignas\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nMama esquerda: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico\n\nObs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-16",
+       "title": "SÓ DIREITA",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA DIREITA\n\nNúmero de imagens: 2\n\nMama Direita:\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Esquerda : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama direita: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      },
+      {
+       "id": "sc-17",
+       "title": "SÓ ESQUERDA",
+       "role": "laudo",
+       "text": "Programa Nacional de Controle do Câncer de Mama\n\nMAMOGRAFIA ESQUERDA\n\n\nNúmero de imagens: 2\n\nMama Esquerda :\nPele: Normal\nTipo de mama: Predominantemente densa\nLinfonodos axilares: Normais\nAchados benignos: Calcificações tipicamente benignas\n\nMama Direita : não radiografada\n\nCLASSIFICAÇÃO RADIOLÓGICA\nMama esquerda: Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos\n\nLaudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).",
+       "origem": "mascara_onelaudos"
+      }
+     ],
+     "grupos": [
+      {
+       "id": "sc-nimg",
+       "nome": "Número de imagens",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "sci-4",
+         "title": "4",
+         "text": "Número de imagens: 4",
+         "acao": "substitui",
+         "ancora": "Número de imagens:",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "escopo": "laudo"
+        },
+        {
+         "id": "sci-8",
+         "title": "8 (próteses)",
+         "text": "Número de imagens: 8",
+         "acao": "substitui",
+         "ancora": "Número de imagens:",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "escopo": "laudo"
+        },
+        {
+         "id": "sci-2",
+         "title": "2 (unilateral)",
+         "text": "Número de imagens: 2",
+         "acao": "substitui",
+         "ancora": "Número de imagens:",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "escopo": "laudo"
+        },
+        {
+         "id": "sci-n",
+         "title": "outro",
+         "text": "Número de imagens: {n}",
+         "acao": "substitui",
+         "ancora": "Número de imagens:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": false,
+         "campos": [
+          "n"
+         ],
+         "escopo": "laudo"
+        }
+       ]
+      },
+      {
+       "id": "sc-pele",
+       "nome": "Pele",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "scp-n",
+         "title": "Normal",
+         "text": "Pele: Normal",
+         "acao": "substitui",
+         "ancora": "Pele:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scp-e",
+         "title": "Espessada",
+         "text": "Pele: Espessada",
+         "acao": "substitui",
+         "ancora": "Pele:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scp-r",
+         "title": "Retraída",
+         "text": "Pele: Retraída",
+         "acao": "substitui",
+         "ancora": "Pele:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scp-er",
+         "title": "Espessada e retraída",
+         "text": "Pele: Espessada, Retraída",
+         "acao": "substitui",
+         "ancora": "Pele:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        }
+       ]
+      },
+      {
+       "id": "sc-tipo",
+       "nome": "Tipo de mama",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "sct-pd",
+         "title": "Pred. densa",
+         "text": "Tipo de mama: Predominantemente densa",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "sct-pa",
+         "title": "Pred. adiposa",
+         "text": "Tipo de mama: Predominantemente adiposa",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "sct-a",
+         "title": "Adiposa",
+         "text": "Tipo de mama: Adiposa",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "sct-d",
+         "title": "Densa",
+         "text": "Tipo de mama: Densa",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "sct-imp",
+         "title": "Parênquima deslocado (implante)",
+         "text": "Tipo de mama: Parênquima deslocado anteriormente pelo implante",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "sct-rec",
+         "title": "Mama reconstruída",
+         "text": "Tipo de mama: Mama reconstruída",
+         "acao": "substitui",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        }
+       ],
+       "nota": "Nenhuma máscara usa \"Densa\"; equivalência aproximada com densidade ACR: Adiposa≈A, Pred. adiposa≈B, Pred. densa≈C, Densa≈D (não oficial)."
+      },
+      {
+       "id": "sc-achados",
+       "nome": "Achados (entram logo após \"Tipo de mama\", na mama escolhida)",
+       "lado": true,
+       "seletores": {
+        "loc": [
+         "QSL",
+         "QIL",
+         "QSM",
+         "QIM",
+         "UQlat",
+         "UQsup",
+         "UQmed",
+         "UQinf",
+         "RRA",
+         "RC",
+         "PA"
+        ],
+        "contorno": [
+         "regular",
+         "lobulado",
+         "irregular",
+         "espiculado"
+        ],
+        "limite": [
+         "definido",
+         "parcialmente definido",
+         "pouco definido"
+        ],
+        "fez_us": [
+         "Não",
+         "Sim"
+        ],
+        "forma_mc": [
+         "arredondadas",
+         "puntiformes",
+         "irregulares",
+         "ramificadas"
+        ],
+        "distrib_mc": [
+         "agrupadas",
+         "segmento mamário",
+         "trajeto ductal"
+        ]
+       },
+       "botoes": [
+        {
+         "id": "sca-nod",
+         "title": "Nódulo",
+         "text": "Nódulo: Localização: {loc} Tamanho (em mm) {tam} Contorno: {contorno} Limite {limite}\nFez ultrassonografia? {fez_us}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "campos": [
+          "loc",
+          "tam",
+          "contorno",
+          "limite",
+          "fez_us"
+         ],
+         "birads_sugerido": "regular/lobulado → 0; irregular/espiculado → 4 (como nas máscaras)",
+         "nota": "Máscaras: \"Nód DIR/ESQ/bilat\" (contorno regular → BI-RADS 0) e \"b4 siscan\" (irregular → BI-RADS 4). Até 3 nódulos por mama no SISCAN. Limite no singular, como nas máscaras (\"Limite parcialmente definido\"); o formulário usa plural.",
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-nod-us",
+         "title": "+ resultado da US",
+         "text": "Fez ultrassonografia? Sim — {us}",
+         "acao": "substitui",
+         "ancora": "Fez ultrassonografia?",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "campos": [
+          "us"
+         ],
+         "nota": "us: Hipoecoico sólido | Cisto | Cisto com vegetação | Misto (sólido com regiões císticas) | Hipoecoico (sugerindo conteúdo espesso) | Sem expressão",
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-mc",
+         "title": "Microcalcificações",
+         "text": "Microcalcificações: Localização {loc}  forma: {forma_mc} distribuição: {distrib_mc}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "campos": [
+          "loc",
+          "forma_mc",
+          "distrib_mc"
+         ],
+         "birads_sugerido": "3 + Observações \"Sugere-se magnificação.\" (como nas máscaras)",
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-af",
+         "title": "Assimetria focal",
+         "text": "Assimetria focal: Localização: {loc}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "campos": [
+          "loc"
+         ],
+         "birads_sugerido": "0 (como nas máscaras)",
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-ad",
+         "title": "Assimetria difusa",
+         "text": "Assimetria difusa: Localização: {loc}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "campos": [
+          "loc"
+         ],
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-den",
+         "title": "Área densa",
+         "text": "Área densa: Localização: {loc}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "campos": [
+          "loc"
+         ],
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-dis",
+         "title": "Distorção focal",
+         "text": "Distorção focal: Localização: {loc}",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "campos": [
+          "loc"
+         ],
+         "escopo": "mama"
+        },
+        {
+         "id": "sca-duc",
+         "title": "Dilatação ductal isolada",
+         "text": "Dilatação ductal isolada na região retroareolar",
+         "acao": "insere_apos",
+         "ancora": "Tipo de mama:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        }
+       ],
+       "nota": "As máscaras NÃO têm frase normal de \"ausência de achados\": o achado é INSERIDO na linha após \"Tipo de mama\" da mama escolhida (não substitui nada). Proposta: manter assim, para ficar igual às máscaras."
+      },
+      {
+       "id": "sc-linf",
+       "nome": "Linfonodos axilares",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "scl-n",
+         "title": "Normais",
+         "text": "Linfonodos axilares: Normais",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scl-nv",
+         "title": "Não visibilizados",
+         "text": "Linfonodos axilares: Não visibilizados",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scl-a",
+         "title": "Aumentados",
+         "text": "Linfonodos axilares: Aumentados",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scl-d",
+         "title": "Densos",
+         "text": "Linfonodos axilares: Densos",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scl-c",
+         "title": "Confluentes",
+         "text": "Linfonodos axilares: Confluentes",
+         "acao": "substitui",
+         "ancora": "Linfonodos axilares:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        }
+       ]
+      },
+      {
+       "id": "sc-ben",
+       "nome": "Achados benignos (acrescenta à linha \"Achados benignos:\" da mama)",
+       "lado": true,
+       "botoes": [
+        {
+         "id": "scb-lin",
+         "title": "Linfonodo intramamário",
+         "text": ", Linfonodo intramamário",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-cir",
+         "title": "Distorção por cirurgia",
+         "text": ",\nDistorção arquitetural por cirurgia",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-imp",
+         "title": "Implante sem ruptura",
+         "text": ", Implante sem sinais de ruptura",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "mascara_onelaudos",
+         "lado": true,
+         "nota": "máscara Próteses = cirurgia + implante + 8 imagens",
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-impr",
+         "title": "Implante com ruptura",
+         "text": ", Implante com sinais de ruptura",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-vas",
+         "title": "Calcificações vasculares",
+         "text": ", Calcificações vasculares",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-lip",
+         "title": "Nód. gordura (lipoma)",
+         "text": ", Nódulo com densidade de gordura (sugere lipoma)",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-fad",
+         "title": "Nód. calcificado (fibroadenoma)",
+         "text": ", Nódulo calcificado (sugere fibroadenoma)",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-fal",
+         "title": "Nód. heterogêneo (fibroadenolipoma)",
+         "text": ", Nódulo com densidade heterogênea (sugere fibroadenolipoma)",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-cis",
+         "title": "Cisto oleoso",
+         "text": ", Cisto oleoso (esteatonecrose)",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-gin",
+         "title": "Ginecomastia",
+         "text": ", Ginecomastia",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-ect",
+         "title": "Ectasia ductal",
+         "text": ", Ectasia ductal",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "escopo": "mama"
+        },
+        {
+         "id": "scb-out",
+         "title": "Outros",
+         "text": ", {outros}",
+         "acao": "acrescenta_na_linha",
+         "ancora": "Achados benignos:",
+         "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)",
+         "lado": true,
+         "campos": [
+          "outros"
+         ],
+         "escopo": "mama"
+        }
+       ],
+       "nota": "Todas as máscaras começam com \"Achados benignos: Calcificações tipicamente benignas\" (por isso o padrão dele é BI-RADS 2, não 1)."
+      },
+      {
+       "id": "sc-obs",
+       "nome": "Observações",
+       "lado": false,
+       "botoes": [
+        {
+         "id": "sco-us",
+         "title": "Obs US mamas densas",
+         "text": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+         "acao": "substitui_bloco_obs",
+         "ancora": "antes de \"Laudo estruturado\"",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "escopo": "laudo"
+        },
+        {
+         "id": "sco-mag",
+         "title": "Sugere-se magnificação",
+         "text": "Observações gerais:   Sugere-se magnificação.\nA ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+         "acao": "substitui_bloco_obs",
+         "ancora": "antes de \"Laudo estruturado\"",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "nota": "máscaras Micro DIR/ESQ",
+         "escopo": "laudo"
+        },
+        {
+         "id": "sco-nada",
+         "title": "Sem observação",
+         "text": "",
+         "acao": "substitui_bloco_obs",
+         "ancora": "antes de \"Laudo estruturado\"",
+         "origem": "mascara_onelaudos",
+         "lado": false,
+         "nota": "máscaras B2 adiposa, Nód DIR/ESQ, Assimetria DIR/ESQ, SÓ D/E não têm Obs",
+         "escopo": "laudo"
+        }
+       ],
+       "nota": "A presença do Obs não segue uma regra fixa nas máscaras (algumas densas não têm). Proposta: deixar como botão (liga/desliga), sem automatismo."
+      }
+     ],
+     "conclusao": {
+      "por_mama": true,
+      "formato": "{Mama_lower}: {linha_categoria}\n{linha_recomendacao}",
+      "ancora": "linhas \"Mama direita: Categoria...\" / \"Mama esquerda: Categoria...\" + linha \"Recomendação:\" seguinte",
+      "categorias": [
+       {
+        "cat": "0",
+        "texto": "Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia",
+        "origem": "mascara_onelaudos"
+       },
+       {
+        "cat": "1",
+        "texto": "Categoria BI-RADS 1 - Sem achados mamográficos\nRecomendação:  Mamografia em até 2 anos",
+        "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)"
+       },
+       {
+        "cat": "2",
+        "texto": "Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos",
+        "origem": "mascara_onelaudos"
+       },
+       {
+        "cat": "3",
+        "texto": "Categoria BI-RADS 3 - Achados mamográficos provalvemente benignos\nRecomendação: Controle radiológico em 6 meses",
+        "origem": "mascara_onelaudos"
+       },
+       {
+        "cat": "4",
+        "texto": "Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico",
+        "origem": "mascara_onelaudos"
+       },
+       {
+        "cat": "5",
+        "texto": "Categoria BI-RADS 5 - Achados mamográficos altamente suspeitos\nRecomendação:  Citopatológico / Histopatológico",
+        "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)"
+       },
+       {
+        "cat": "6",
+        "texto": "Categoria BI-RADS 6 - Achados mamográficos já biopsiados com diagnóstico de câncer\nRecomendação: Terapêutica específica",
+        "origem": "rascunho (proposta no padrão das máscaras; opção do formulário oficial)"
+       }
+      ],
+      "regras": [
+       "Categoria 6 indisponível em mamografia de rastreamento (Manual SISCAN Mód. 2).",
+       "Categoria 0 indisponível em mamografia diagnóstica de controle de categoria 3 (Manual SISCAN Mód. 2).",
+       "Rastreamento em <50 anos com categoria 1 ou 2: campo recomendação bloqueado — não constar \"Mamografia a cada 2 anos\" (Manual SISCAN Mód. 2).",
+       "Mama não radiografada: categoria e recomendação \"não se aplica\".",
+       "Mapeamento categoria→recomendações permitidas acima = PROPOSTA; o manual diz só que \"as recomendações ficam disponíveis de acordo com a categoria marcada\" (tabela exata não confirmada)."
+      ],
+      "nota": "\"provalvemente\" e \"Mamografia em até 2 anos\" estão nas máscaras dele (o formulário diz \"Mamografia a cada 2 anos\" e também tem o erro \"provalvemente\"). Mantidos literais; ver decisões."
+     }
+    }
+   ]
+  }
+ },
+ "mapa_birads2025_siscan": [
+  {
+   "birads2025": "Densidade A/B/C/D",
+   "siscan": "Tipo de mama: adiposa / predominantemente adiposa / predominantemente densa / densa",
+   "status": "equivalência aproximada (não oficial)"
+  },
+  {
+   "birads2025": "Nódulo: forma oval/lobulada/redonda/irregular + margem",
+   "siscan": "Contorno: regular / lobulado / irregular / espiculado",
+   "status": "SISCAN mistura forma e margem em \"contorno\""
+  },
+  {
+   "birads2025": "Margem circunscrita/obscurecida/indistinta",
+   "siscan": "Limites: definidos / parcialmente definidos / pouco definidos",
+   "status": "aproximado"
+  },
+  {
+   "birads2025": "Calcificações (morfologia típica benigna x suspeita)",
+   "siscan": "Microcalcificações forma: arredondadas / puntiformes / irregulares / ramificadas; benignas vão em \"Achados benignos\"",
+   "status": "\"puntiformes\" removido no v2025"
+  },
+  {
+   "birads2025": "Distribuição difusa/regional/agrupada/linear/segmentar",
+   "siscan": "Agrupadas / segmento mamário / trajeto ductal",
+   "status": "aproximado (linear≈trajeto ductal, segmentar≈segmento mamário)"
+  },
+  {
+   "birads2025": "Assimetria / focal / global",
+   "siscan": "Assimetria focal / assimetria difusa / área densa (pós-cirurgia)",
+   "status": "global≈difusa"
+  },
+  {
+   "birads2025": "Distorção arquitetural",
+   "siscan": "Distorção focal / Distorção arquitetural por cirurgia (benigno)",
+   "status": "equivalente"
+  },
+  {
+   "birads2025": "Linfonodos (intramamário/axilar, normal/anormal)",
+   "siscan": "Linfonodos axilares: normais/não visibilizados/aumentados/densos/confluentes; Linfonodos intramamários em benignos",
+   "status": "equivalente parcial"
+  },
+  {
+   "birads2025": "Ductos dilatados múltiplos / solitário",
+   "siscan": "Ectasia ductal (benigno) / Dilatação ductal isolada na região retroareolar",
+   "status": "equivalente"
+  },
+  {
+   "birads2025": "Características associadas: retração/espessamento de pele, retração de mamilo",
+   "siscan": "Pele: normal/espessada/retraída",
+   "status": "parcial (sem mamilo/trabecular no SISCAN → Observações gerais)"
+  },
+  {
+   "birads2025": "Categoria 0 (2 tipos)",
+   "siscan": "Categoria 0 - Avaliação adicional com ultrassonografia",
+   "status": "SISCAN não tem o 0 \"exames anteriores\""
+  },
+  {
+   "birads2025": "4A/4B/4C",
+   "siscan": "Categoria 4 (sem subcategoria no formulário)",
+   "status": "subcategoria pode ir em Observações gerais (proposta)"
+  }
+ ],
+ "contagem": {
+  "birads2025": {
+   "variantes": 8,
+   "grupos": 13,
+   "frases": 62,
+   "categorias_conclusao": 11,
+   "origem": {
+    "rascunho": 35,
+    "lexico_acr_v2025": 27
+   },
+   "extras_conclusao": 3
+  },
+  "siscan": {
+   "variantes": 18,
+   "grupos": 7,
+   "frases": 42,
+   "categorias_conclusao": 7,
+   "origem": {
+    "mascara_onelaudos": 18,
+    "rascunho": 24
+   },
+   "extras_conclusao": 0
+  }
+ }
+}
