@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>RIS falso com CKEditor 4 (iframe)</title>
+<script src="/vendor/ckeditor4/ckeditor.js"></script>
+</head><body>
+<h3>RIS falso — CKEditor 4 clássico (iframe)</h3>
+<textarea id="laudo" name="laudo"></textarea>
+<script>
+window.__changes = 0;
+CKEDITOR.replace('laudo', {versionCheck: false, height: 380, on: {instanceReady: e => { e.editor.setData('<p>Máscara:</p>', {callback: () => { window.__pronto = true; }}); }, change: () => { window.__changes++; }}});
+</script>
+</body></html>

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>RIS falso com TinyMCE 5.6.2 (como o OneLaudos)</title>
+<script src="/vendor/tinymce/tinymce.min.js"></script>
+</head><body>
+<h3>RIS falso — TinyMCE 5.6.2 em iframe + modelo simulando ui-tinymce (AngularJS)</h3>
+<p>Outro editor (cabeçalho):</p><textarea id="cab"></textarea>
+<p>Laudo:</p><textarea id="laudo"></textarea>
+<script>
+// ?paste=0 desliga o plugin paste
+const q = new URLSearchParams(location.search), plugins = q.get('paste') === '0' ? 'lists' : 'lists paste';
+window.__model = {cab: '', laudo: ''}; window.__modelUpdates = 0;
+function uiTinymce(id){
+  // mesmo gatilho do angular-ui-tinymce usado pelo Mobilemed: ExecCommand/change/NodeChange, debounce 400 ms, só se isDirty
+  let t;
+  return ed => ed.on('ExecCommand change NodeChange ObjectResized', () => { clearTimeout(t); t = setTimeout(() => { if (ed.isDirty()){ ed.save(); window.__model[id] = ed.getContent().trim(); window.__modelUpdates++; } }, 400); });
+}
+tinymce.init({selector: '#cab', height: 160, menubar: false, plugins, setup: uiTinymce('cab'), init_instance_callback: ed => ed.setContent('<p>CABEÇALHO</p>')});
+tinymce.init({selector: '#laudo', height: 420, menubar: false, plugins, setup: uiTinymce('laudo'), init_instance_callback: ed => { ed.setContent('<p>Máscara: </p>'); window.__pronto = true; }});
+</script>
+</body></html>
