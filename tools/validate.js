@@ -1,8 +1,10 @@
-// Testes do Laudos MMG (jsdom). Uso: node tools/validate.js   (caminhos relativos a este arquivo)
+// Testes do Laudos MMG (jsdom). Uso: node tools/validate.js [caminho/para/index.html]   (padrão: ../index.html)
 const fs = require('fs'), path = require('path');
 let JSDOM; try { ({JSDOM} = require('jsdom')); } catch (e) { ({JSDOM} = require('/tmp/jsd/node_modules/jsdom')); }
 const ROOT = path.resolve(__dirname, '..');
-const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const HTML_PATH = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, 'index.html');
+const HTML = fs.readFileSync(HTML_PATH, 'utf8');
+console.log('testando ' + HTML_PATH);
 const EXP = JSON.parse(fs.readFileSync(path.join(__dirname, 'expected_siscan.json'), 'utf8'));
 let pass = 0, fail = 0; const fails = [];
 function t(name, cond, info){ if (cond){ pass++; } else { fail++; fails.push(name + (info ? '\n      ' + info : '')); } }
@@ -35,7 +37,16 @@ function boot(){
     apply: () => A.click('#applySug'),
     cls: (s, c) => A.click('#conclSec [data-cls="' + s + ':' + c + '"]'),
     field: (k, v, nth = 0, scope = '') => { const n = d.querySelectorAll(scope ? scope + ' [data-k="' + k + '"]' : '#itemsSec [data-k="' + k + '"], #sections [data-k="' + k + '"]')[nth]; if (!n) throw new Error('sem campo ' + k); n.value = v; n.dispatchEvent(new w.Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); },
-    run: recipe => recipe.forEach(([k, a, b, c]) => { if (k === 'side') A.side(a); else if (k === 'btn') A.btn(a); else if (k === 'apply') A.apply(); else if (k === 'cls') A.cls(a, b); else if (k === 'field') { A.field(b, c); } }),
+    // campo do último achado de uma mama (SISCAN): ['field', 'D'|'E', chave, valor]
+    fieldLast: (x, k, v) => { const L = d.querySelectorAll('#sections [data-mama="' + x + '"] [data-k="' + k + '"]'), n = L[L.length - 1]; if (!n) throw new Error('sem campo ' + k + ' na ' + x); n.value = v; n.dispatchEvent(new w.Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); },
+    run: recipe => recipe.forEach(([k, a, b, c]) => { if (k === 'side') A.side(a); else if (k === 'btn') A.btn(a); else if (k === 'apply') A.apply(); else if (k === 'cls') A.cls(a, b); else if (k === 'field') { if (a === 'D' || a === 'E') A.fieldLast(a, b, c); else A.field(b, c); } }),
+    // achado recém-inserido (cartão novo) e campos dentro dele
+    newCard: fn => { const before = new Set([...d.querySelectorAll('[data-item]')].map(n => n.dataset.item)); fn(); const n = [...d.querySelectorAll('[data-item]')].find(c => !before.has(c.dataset.item)); if (!n) throw new Error('nenhum achado novo'); return n.dataset.item; },
+    setIn: (u, k, v) => { const n = d.querySelector('[data-item="' + u + '"] [data-k="' + k + '"]'); if (!n) throw new Error('sem campo ' + k + ' no achado ' + u); n.value = v; n.dispatchEvent(new w.Event(n.tagName === 'SELECT' ? 'change' : 'input', {bubbles: true})); },
+    // SISCAN: botão único "Nódulo" + seletor de contorno da linha
+    nodSc: (x, contorno) => { const u = A.newCard(() => A.sc('ac-nod', x)); if (contorno) A.setIn(u, 'contorno', contorno); return u; },
+    // BI-RADS: botão único "Nódulo" (lado do topo) + forma/margem/densidade na linha
+    nodBr: (f = {}) => { const u = A.newCard(() => A.btn('nod-livre')); Object.entries(f).forEach(([k, v]) => A.setIn(u, k, v)); return u; },
     reset: () => A.click('#resetBtn'), undo: () => A.click('#undoBtn'),
   };
   return A;
@@ -77,7 +88,7 @@ Recomendação: rastreamento mamográfico de rotina.`;
   t('troca para SISCAN abre a máscara B2 densa', same(A.R(), EXP.expected['B2 densa']), firstDiff(A.R(), EXP.expected['B2 densa']));
   t('B2 densa: texto literal da máscara (só espaços/markdown)', same(A.R(), EXP.literal['B2 densa']));
   t('SISCAN: sem lista lateral de máscaras (máscara única)', A.d.querySelectorAll('#varList [data-var]').length === 0 && A.d.body.classList.contains('prof-siscan'));
-  t('SISCAN: blocos Mama Direita e Mama Esquerda com pele/tipo/achados/linfonodos/benignos', ['D', 'E'].every(x => ['pe-n', 'ti-pd', 'ac-nod', 'ac-nodi', 'ac-mc', 'ac-af', 'ac-ad', 'ac-den', 'ac-dis', 'ac-duc', 'li-n', 'li-a', 'be-lin', 'be-cir', 'be-imp', 'bi1'].every(id => A.d.querySelector('[data-mama="' + x + '"] [data-b="' + id + '"][data-sd="' + x + '"]'))));
+  t('SISCAN: blocos Mama Direita e Mama Esquerda com pele/tipo/achados/linfonodos/benignos', ['D', 'E'].every(x => ['pe-n', 'ti-pd', 'ac-nod', 'ac-mc', 'ac-af', 'ac-dis', 'ac-duc', 'li-n', 'li-a', 'be-lin', 'be-cir', 'be-imp', 'bi1'].every(id => A.d.querySelector('[data-mama="' + x + '"] [data-b="' + id + '"][data-sd="' + x + '"]'))));
   t('SISCAN: exame, nº de imagens e magnificação acessíveis', ['ex-bil', 'ex-d', 'ex-e', 'ni-4', 'ni-8', 'ni-2', 'ob-mag'].every(id => A.d.querySelector('[data-b="' + id + '"]')));
   A.sc('ac-nod', 'D');
   const scMod = A.R();
@@ -130,7 +141,7 @@ EXP.variants.forEach(([name, recipe]) => {
   t('clicar de novo (sem campos) remove a frase', !/Calcificações vasculares/.test(A.R()));
   A.side('E'); A.btn('calcb-vasculares'); t('lado E → "na mama esquerda"', /vasculares esparsas na mama esquerda/.test(A.R()));
   A.reset(); A.side('B'); A.btn('calcb-vasculares'); t('Bil → "em ambas as mamas"', /vasculares esparsas em ambas as mamas\./.test(A.R()));
-  A.reset(); A.side('B'); A.btn('nod-circ');
+  A.reset(); A.side('B'); A.nodBr();
   t('Bil em achado com localização → um achado por mama', /medindo __ mm, na mama direita\./.test(A.R()) && /medindo __ mm, na mama esquerda\./.test(A.R()));
   const S = boot(); S.prof('siscan');
   S.side('E'); S.btn('ti-a');
@@ -145,7 +156,7 @@ EXP.variants.forEach(([name, recipe]) => {
 /* ---------- 6. substituição no mesmo lugar ---------- */
 {
   const A = boot(); const L0 = A.R().split('\n'), i0 = L0.indexOf('Ausência de nódulos.');
-  A.side('D'); A.btn('nod-circ'); const L1 = A.R().split('\n');
+  A.side('D'); A.nodBr(); const L1 = A.R().split('\n');
   t('BI-RADS: nódulo substitui "Ausência de nódulos." na mesma linha', !L1.includes('Ausência de nódulos.') && /^Nódulo oval/.test(L1[i0]) && L1.findIndex(l => l.startsWith('Avaliação')) === L0.findIndex(l => l.startsWith('Avaliação')));
   A.click('#itemsSec [data-del]');
   t('remover o achado devolve a frase normal', A.R() === BR_NORMAL);
@@ -165,7 +176,7 @@ EXP.variants.forEach(([name, recipe]) => {
 
 /* ---------- 7. campos numéricos ao vivo ---------- */
 {
-  const A = boot(); A.side('E'); A.btn('nod-circ');
+  const A = boot(); A.side('E'); A.nodBr();
   A.field('tam', '14'); t('BI-RADS: tamanho ao vivo', /medindo 14 mm, na mama esquerda/.test(A.R()));
   A.field('hora', '2'); t('BI-RADS: hora → quadrante automático (E 2h = superolateral)', /às 2 horas, no quadrante superolateral/.test(A.R()));
   A.field('dist', '5'); t('BI-RADS: distância do mamilo ao vivo', /a 5 cm do mamilo\./.test(A.R()));
@@ -193,15 +204,15 @@ EXP.variants.forEach(([name, recipe]) => {
 
 /* ---------- 9. categoria automática pelos achados (com trava manual) ---------- */
 {
-  const S = boot(); S.prof('siscan'); S.side('D'); S.btn('ac-nodi');
+  const S = boot(); S.prof('siscan'); S.side('D'); S.nodSc('D', 'irregular');
   t('SISCAN: nódulo irregular → categoria 4 automática + Citopatológico / Histopatológico', /Mama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação: +Citopatológico \/ Histopatológico/.test(S.R()) && S.d.querySelector('[data-cls="D:4"]').classList.contains('on') && S.d.querySelector('[data-cls="D:4"]').classList.contains('sug'));
   t('SISCAN: indicador "auto" e sem botão Aplicar sugestão', S.d.querySelector('[data-st="D"]').textContent === 'auto' && !S.d.getElementById('applySug') && !/Aplicar sugestão/.test(S.d.body.textContent));
   S.cls('D', '5'); t('clique manual na categoria 5 → "manual" + ↺ automático + aviso de divergência', /Mama direita: Categoria BI-RADS 5 - Achados mamográficos altamente suspeitos/.test(S.R()) && /manual/.test(S.d.querySelector('[data-st="D"]').textContent) && !!S.d.querySelector('[data-auto="D"]') && /automática seria 4/.test(S.d.querySelector('[data-div="D"]').textContent));
   const A = boot(); A.side('E'); A.btn('calcs-pleo');
   t('BI-RADS: calcificações finas pleomórficas → 4B automático, conclusão por mama + global', /Mama direita: BI-RADS® 1 – Negativo\.\nMama esquerda: BI-RADS® 4B – Moderada suspeita de malignidade\.\nAvaliação global: BI-RADS® 4B\./.test(A.R()) && /Mama esquerda: diagnóstico tecidual \(biópsia\)\./.test(A.R()));
   A.cls('D', '3'); t('BI-RADS: recomendação por mama para categoria 3 (manual)', /Mama direita: controle mamográfico de curto intervalo \(6 meses\)/.test(A.R()));
-  A.reset(); A.side('D'); A.btn('nod-livre'); A.field('margem', 'espiculadas');
-  t('BI-RADS: "montar" nódulo espiculado → 4C automático (campo recalcula)', A.d.querySelector('[data-cls="D:4C"]').classList.contains('on') && /BI-RADS® 4C/.test(A.R()));
+  A.reset(); A.side('D'); A.nodBr({margem: 'espiculadas'});
+  t('BI-RADS: nódulo oval + margem espiculada → 4C automático (campo recalcula)', A.d.querySelector('[data-cls="D:4C"]').classList.contains('on') && /BI-RADS® 4C/.test(A.R()));
 }
 
 /* ---------- 10. BI-RADS 1 no SISCAN ---------- */
@@ -216,7 +227,7 @@ EXP.variants.forEach(([name, recipe]) => {
 
 /* ---------- 11. Desfazer / Resetar ---------- */
 {
-  const A = boot(); A.side('D'); A.btn('nod-circ'); const t1 = A.R(); A.btn('dens-c'); A.field('tam', '9');
+  const A = boot(); A.side('D'); A.nodBr(); const t1 = A.R(); A.btn('dens-c'); A.field('tam', '9');
   A.undo(); t('Desfazer volta o campo', /medindo __ mm/.test(A.R()) && /\(C\)/.test(A.R()));
   A.undo(); t('Desfazer volta a densidade', A.R() === t1);
   A.undo(); t('Desfazer volta ao normal', A.R() === BR_NORMAL);
@@ -232,7 +243,7 @@ EXP.variants.forEach(([name, recipe]) => {
   const A = boot(); const ta = A.d.getElementById('report');
   ta.value = ta.value.replace('Linfonodos axilares de aspecto habitual.', 'Linfonodos axilares de aspecto habitual.\nNota manual do médico.');
   ta.dispatchEvent(new A.w.Event('input', {bubbles: true}));
-  A.side('D'); A.btn('nod-circ');
+  A.side('D'); A.nodBr();
   t('edição manual mantida depois de clicar um achado', /Nota manual do médico\./.test(A.R()) && /^Nódulo oval/m.test(A.R()));
   A.btn('dens-c'); t('edição manual mantida depois de trocar densidade', /Nota manual do médico\./.test(A.R()) && /\(C\)/.test(A.R()));
 }
@@ -243,14 +254,14 @@ EXP.variants.forEach(([name, recipe]) => {
   const block = x => { const L = R().split('\n'), i = L.indexOf(NOMEM[x] + ' :'), j = L.indexOf('', i); return L.slice(i, j); };
   S.sc('ac-nod', 'D'); S.field('tam', '8', 0, '[data-mama="D"]'); S.field('loc', 'QSL', 0, '[data-mama="D"]');
   S.sc('ac-mc', 'D');
-  S.sc('ac-nodi', 'D'); S.field('tam', '22', 1, '[data-mama="D"]'); S.field('loc', 'QIM', 1, '[data-mama="D"]');
+  S.nodSc('D', 'irregular'); S.field('tam', '22', 1, '[data-mama="D"]'); S.field('loc', 'QIM', 1, '[data-mama="D"]');
   let b = block('D');
   t('2 nódulos + micro na mesma mama: ordem clínica (nódulos antes da micro)', b[3].startsWith('Nódulo: Localização: QSL Tamanho (em mm) 8 Contorno: regular') && b[4] === 'Fez ultrassonografia? Não' && b[5].startsWith('Nódulo: Localização: QIM Tamanho (em mm) 22 Contorno: irregular') && b[7].startsWith('Microcalcificações:'), b.join(' | '));
   t('cartões numerados: Nódulo 1 / Nódulo 2', /Nódulo 1/.test(S.d.querySelector('[data-mama="D"]').textContent) && /Nódulo 2/.test(S.d.querySelector('[data-mama="D"]').textContent));
   t('campo do 2º nódulo não altera o 1º', (R().match(/Tamanho \(em mm\) 8 /g) || []).length === 1 && (R().match(/Tamanho \(em mm\) 22 /g) || []).length === 1);
-  S.sc('ac-af', 'E'); S.sc('ac-den', 'E'); S.sc('be-lin', 'E');
+  S.sc('ac-af', 'E'); S.sc('ac-duc', 'E'); S.sc('be-lin', 'E');
   const e = block('E');
-  t('achados na esquerda ficam no bloco da esquerda', e[3] === 'Assimetria focal: Localização: QSL' && e[4] === 'Área densa: Localização: QSL' && /Achados benignos: Calcificações tipicamente benignas, Linfonodo intramamário/.test(e.join('\n')) && !block('D').some(l => /Assimetria|Área densa/.test(l)), e.join(' | '));
+  t('achados na esquerda ficam no bloco da esquerda', e[3] === 'Assimetria focal: Localização: QSL' && e[4] === 'Dilatação ductal isolada na região retroareolar' && /Achados benignos: Calcificações tipicamente benignas, Linfonodo intramamário/.test(e.join('\n')) && !block('D').some(l => /Assimetria|Dilatação ductal/.test(l)), e.join(' | '));
   t('vários achados → maior gravidade, automática nas duas mamas: D = 4 (irregular + micro), E = 0', /Mama direita: Categoria BI-RADS 4 - /.test(R()) && /Mama esquerda: Categoria BI-RADS 0 - /.test(R()));
   t('micro liga magnificação + US (mama densa)', /Sugere-se magnificação\.\nA ultrassonografia/.test(R()));
   const full = R();
@@ -261,7 +272,7 @@ EXP.variants.forEach(([name, recipe]) => {
   t('remover achado recalcula: D cai de 4 para 0 (nódulo regular + micro; 0 > 3)', /Mama direita: Categoria BI-RADS 0 - /.test(R()) && S.d.querySelector('[data-cls="D:0"]').classList.contains('on'));
   S.undo(); t('Desfazer devolve o achado removido no mesmo lugar, com os campos', R() === full);
   S.undo(); S.undo(); S.undo(); S.undo();
-  t('Desfazer em sequência volta passo a passo', !/Linfonodo intramamário/.test(R()) && !/Área densa/.test(R()) && !/Assimetria focal/.test(R()) && /Mama direita: Categoria BI-RADS 4/.test(R()) && /Mama esquerda: Categoria BI-RADS 2/.test(R()));
+  t('Desfazer em sequência volta passo a passo', !/Linfonodo intramamário/.test(R()) && !/Dilatação ductal/.test(R()) && !/Assimetria focal/.test(R()) && /Mama direita: Categoria BI-RADS 4/.test(R()) && /Mama esquerda: Categoria BI-RADS 2/.test(R()));
   S.reset(); t('Resetar volta à máscara normal (B2 densa)', same(R(), EXP.expected['B2 densa']));
   // duas mamas + próteses + exame unilateral
   S.btn('ni-8'); S.sc('be-cir', 'D'); S.sc('be-imp', 'D'); S.sc('be-cir', 'E'); S.sc('be-imp', 'E');
@@ -278,7 +289,7 @@ EXP.variants.forEach(([name, recipe]) => {
   const block = x => { const L = R().split('\n'), i = L.indexOf(NOMEM[x] + ' :'), j = L.indexOf('', i); return L.slice(i, j).join('\n'); };
   const lat = (card, v) => { const n = card.querySelector('[data-lat="' + v + '"]'); if (!n) throw new Error('sem seletor ' + v); n.click(); };
   const sug = (x, c) => q('[data-cls="' + x + ':' + c + '"]').classList.contains('sug');
-  S.sc('ac-nodi', 'D'); S.field('tam', '15', 0, '[data-mama="D"]');
+  S.nodSc('D', 'irregular'); S.field('tam', '15', 0, '[data-mama="D"]');
   const r0 = R();
   t('SISCAN: cada achado tem seletor D / E / Bil (D marcado)', q('[data-mama="D"] .item .lat [data-lat="D"]').classList.contains('on') && !!q('[data-mama="D"] .item [data-lat="B"]'));
   lat(q('[data-mama="D"] .item'), 'E'); const r1 = R();
@@ -303,7 +314,7 @@ EXP.variants.forEach(([name, recipe]) => {
   // BI-RADS
   const A = boot(), Q = x => A.d.querySelector(x), BR = A.R, card = () => Q('#itemsSec .item[data-item] .lat').closest('.item');
   const bsug = (x, c) => Q('[data-cls="' + x + ':' + c + '"]').classList.contains('sug');
-  A.side('D'); A.btn('nod-espic'); A.field('tam', '12');
+  A.side('D'); A.nodBr({forma: 'irregular', margem: 'espiculadas', densidade: 'hiperdenso'}); A.field('tam', '12');
   const b0 = BR();
   t('BI-RADS: achado inserido tem seletor D / E / Bil (D marcado)', card().querySelector('[data-lat="D"]').classList.contains('on'));
   t('BI-RADS: frase na mama direita e ★ D 5 / E 1', /Nódulo irregular, de margens espiculadas, hiperdenso, medindo 12 mm, na mama direita/.test(b0) && bsug('D', '5') && bsug('E', '1'));
@@ -317,9 +328,9 @@ EXP.variants.forEach(([name, recipe]) => {
   A.undo(); t('BI-RADS Desfazer (Bil→D) volta a bilateral', BR() === b2);
   A.undo(); t('BI-RADS Desfazer (E→Bil) volta à esquerda', BR() === b1);
   A.undo(); t('BI-RADS Desfazer (D→E) volta à direita', BR() === b0);
-  A.side('E'); A.btn('nod-circ');
+  A.side('E'); A.nodBr();
   t('BI-RADS: lado do topo é só o padrão para novos achados (novo na E, antigo segue na D)', /Nódulo oval, de margens circunscritas, isodenso, medindo __ mm, na mama esquerda/.test(BR()) && /medindo 12 mm, na mama direita/.test(BR()));
-  A.reset(); A.btn('bx-e'); A.side('E'); A.btn('nod-circ');
+  A.reset(); A.btn('bx-e'); A.side('E'); A.nodBr();
   const c2 = card();
   t('BI-RADS só esquerda: D e Bil desabilitados no achado', c2.querySelector('[data-lat="D"]').disabled && c2.querySelector('[data-lat="B"]').disabled && !c2.querySelector('[data-lat="E"]').disabled);
   t('BI-RADS: sem erros de JS na lateralidade', A.errs.length === 0, A.errs.join('; '));
@@ -333,13 +344,13 @@ EXP.variants.forEach(([name, recipe]) => {
   const stt = x => q('[data-st="' + x + '"]').textContent;
   t('SISCAN base: D 2 / E 2 automáticas', cat('D') === '2' && cat('E') === '2' && stt('D') === 'auto' && stt('E') === 'auto');
   S.sc('ac-nod', 'D'); t('SISCAN inserir nódulo regular → D 0 automático', cat('D') === '0' && cat('E') === '2');
-  S.sc('ac-nodi', 'D'); t('SISCAN + nódulo irregular → D 4 (maior gravidade: 4 > 0)', cat('D') === '4');
+  S.nodSc('D', 'irregular'); t('SISCAN + nódulo irregular → D 4 (maior gravidade: 4 > 0)', cat('D') === '4');
   S.sc('ac-mc', 'D'); t('SISCAN + micro → D continua 4 e liga magnificação', cat('D') === '4' && /Sugere-se magnificação/.test(R()));
   let dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[1].click();
   t('SISCAN remover o irregular → D recalcula para 0 (0 > 3)', cat('D') === '0');
   dels = S.d.querySelectorAll('[data-mama="D"] [data-del]'); dels[0].click();
   t('SISCAN remover o nódulo → sobra micro → D 3', cat('D') === '3');
-  S.sc('ac-nodi', 'D'); q('[data-mama="D"] .item [data-lat="E"]').click();
+  S.nodSc('D', 'irregular'); q('[data-mama="D"] .item [data-lat="E"]').click();
   t('SISCAN mudar lado do irregular D→E → D 3, E 4', cat('D') === '3' && cat('E') === '4');
   q('[data-mama="E"] .item [data-lat="B"]').click(); t('SISCAN irregular em Bil → D 4, E 4', cat('D') === '4' && cat('E') === '4');
   S.cls('D', '2'); t('SISCAN override manual D=2 → indicador manual + ↺', cat('D') === '2' && /manual/.test(stt('D')) && !!q('[data-auto="D"]') && /automática seria 4/.test(q('[data-div="D"]').textContent));
@@ -352,9 +363,9 @@ EXP.variants.forEach(([name, recipe]) => {
   // edição manual no texto da linha de classificação
   S.reset(); const ta = S.d.getElementById('report');
   ta.value = ta.value.replace(/^Mama direita: Categoria BI-RADS 2 - .*$/m, 'Mama direita: Categoria BI-RADS 3 - (editado no texto)'); ta.dispatchEvent(new S.w.Event('input', {bubbles: true}));
-  S.sc('ac-nodi', 'D'); S.sc('ac-nodi', 'E');
+  S.nodSc('D', 'irregular'); S.nodSc('E', 'irregular');
   t('SISCAN edição da linha de classificação no texto é respeitada (D travada "manual (texto)"), E segue automática', /^Mama direita: Categoria BI-RADS 3 - \(editado no texto\)$/m.test(R()) && /manual \(texto\)/.test(stt('D')) && cat('E') === '4' && /Nódulo: .*irregular/.test(R()));
-  S.reset(); S.click('#clearBtn'); S.sc('ac-nodi', 'D'); t('SISCAN depois de Limpar não trava: D 4 automático', stt('D') === 'auto' && stt('E') === 'auto');
+  S.reset(); S.click('#clearBtn'); S.nodSc('D', 'irregular'); t('SISCAN depois de Limpar não trava: D 4 automático', stt('D') === 'auto' && stt('E') === 'auto');
   t('SISCAN: sem erros de JS (automático)', S.errs.length === 0, S.errs.join('; '));
 
   // BI-RADS
@@ -363,11 +374,11 @@ EXP.variants.forEach(([name, recipe]) => {
   t('BI-RADS base: 1 automático nas duas mamas', bc('D') === '1' && bc('E') === '1' && st2('D') === 'auto');
   A.side('D'); A.btn('calcb-esparsas'); t('BI-RADS benigno na D → D 2 (exame benigno numa linha)', bc('D') === '2' && /^Avaliação: BI-RADS® 2 – Benigno\.$/m.test(BR()));
   A.btn('calcs-pleo'); t('BI-RADS + calcificação pleomórfica → D 4B (4B > 2), E 1', bc('D') === '4B' && bc('E') === '1');
-  A.btn('nod-espic'); t('BI-RADS + nódulo espiculado → D 5 (maior gravidade)', bc('D') === '5');
+  A.nodBr({forma: 'irregular', margem: 'espiculadas', densidade: 'hiperdenso'}); t('BI-RADS + nódulo espiculado → D 5 (maior gravidade)', bc('D') === '5');
   const card = bid => [...A.d.querySelectorAll('#itemsSec .item')].find(c => c.querySelector('.ih').textContent.includes(bid));
-  card('Irregular espiculado').querySelector('[data-del]').click(); t('BI-RADS remover o espiculado → D volta a 4B', bc('D') === '4B');
+  card('Nódulo').querySelector('[data-del]').click(); t('BI-RADS remover o espiculado → D volta a 4B', bc('D') === '4B');
   card('Finas pleomórficas').querySelector('[data-lat="E"]').click(); t('BI-RADS mudar lado D→E → D 2, E 4B', bc('D') === '2' && bc('E') === '4B');
-  A.cls('E', '3'); A.side('E'); A.btn('nod-espic');
+  A.cls('E', '3'); A.side('E'); A.nodBr({forma: 'irregular', margem: 'espiculadas', densidade: 'hiperdenso'});
   t('BI-RADS override manual E=3 persiste após novo achado (aviso "automática seria 5")', bc('E') === '3' && /manual/.test(st2('E')) && /automática seria 5/.test(Q('[data-div="E"]').textContent));
   const bMan = BR();
   Q('[data-auto="E"]').click(); t('BI-RADS ↺ automático → E 5', bc('E') === '5' && st2('E') === 'auto');
@@ -377,6 +388,64 @@ EXP.variants.forEach(([name, recipe]) => {
   A.side('D'); A.btn('calcs-pleo');
   t('BI-RADS edição da linha "Avaliação" no texto é respeitada (mamas travadas)', /Avaliação: BI-RADS® 1 – Negativo \(texto meu\)\./.test(BR()) && /manual \(texto\)/.test(st2('D')) && /Calcificações finas pleomórficas/.test(BR()));
   t('BI-RADS: sem erros de JS (automático)', A.errs.length === 0, A.errs.join('; '));
+}
+
+/* ---------- 12e. SISCAN sem assimetria difusa / área densa; Nódulo único com seletor de contorno (dois perfis) ---------- */
+{
+  const S = boot(); S.prof('siscan'); const R = S.R, q = x => S.d.querySelector(x), qa = x => [...S.d.querySelectorAll(x)];
+  const SCD = S.w.__MMG__.DATA.siscan, ids = SCD.groups.flatMap(g => g.botoes.map(b => b.id)), titles = SCD.groups.flatMap(g => g.botoes.map(b => b.title));
+  t('SISCAN: "Assimetria difusa" e "Área densa" removidas (botões, frases, mapa de achados)', !ids.includes('ac-ad') && !ids.includes('ac-den') && !('ad' in SCD.ach) && !('den' in SCD.ach) &&
+    !titles.some(x => /Assimetria difusa|Área densa/i.test(x)) && !/Assimetria difusa|Área densa/i.test(q('#sections').textContent) && !qa('[data-b="ac-ad"],[data-b="ac-den"]').length);
+  t('SISCAN: assimetria focal, distorção e dilatação ductal continuam', ['ac-af', 'ac-dis', 'ac-duc'].every(id => ['D', 'E'].every(x => q('[data-mama="' + x + '"] [data-b="' + id + '"]'))));
+  t('SISCAN: um único botão "Nódulo" por mama (sem "Nódulo irregular")', ['D', 'E'].every(x => qa('[data-mama="' + x + '"] [data-b^="ac-nod"]').length === 1 && q('[data-mama="' + x + '"] [data-b="ac-nod"]').textContent === 'Nódulo') && !ids.includes('ac-nodi'));
+  t('receitas das máscaras usam só o Nódulo único (b4 = Nódulo + contorno irregular)', EXP.variants.every(([n, r]) => r.every(st => st[1] !== 'ac-nodi')) &&
+    ['b4 siscan MD', 'b4 siscan mEsq'].every(n => RECIPE[n].some(st => st[0] === 'field' && st[2] === 'contorno' && st[3] === 'irregular')));
+  t('nenhuma máscara OneLaudos tem assimetria difusa / área densa', !Object.values(EXP.literal).some(x => /assimetria difusa|área densa/i.test(x)));
+  const cat = x => (R().match(new RegExp('^' + (x === 'D' ? 'Mama direita' : 'Mama esquerda') + ': Categoria BI-RADS (\\d)', 'm')) || [])[1];
+  const u = S.nodSc('D'); const sel = q('[data-item="' + u + '"] select[data-k="contorno"]');
+  t('SISCAN: linha do nódulo tem seletor de contorno (regular, lobulado, irregular, espiculado), padrão regular, primeiro campo',
+    !!sel && [...sel.options].map(o => o.value).join('|') === 'regular|lobulado|irregular|espiculado' && sel.value === 'regular' && q('[data-item="' + u + '"] .fl .fld select, [data-item="' + u + '"] .fl .fld input') === sel);
+  t('SISCAN: nódulo regular → frase "Contorno: regular" e D 0', /Nódulo: Localização: QSL Tamanho \(em mm\) 10 Contorno: regular Limite/.test(R()) && cat('D') === '0');
+  const r0 = R();
+  const exp = {lobulado: '0', irregular: '4', espiculado: '4', regular: '0'};
+  Object.entries(exp).forEach(([c, k]) => { S.setIn(u, 'contorno', c);
+    t('SISCAN: contorno → ' + c + ' atualiza a frase e recalcula D = ' + k, new RegExp('Contorno: ' + c + ' Limite').test(R()) && (R().match(/^Nódulo:/gm) || []).length === 1 && cat('D') === k && q('[data-cls="D:' + k + '"]').classList.contains('on') && cat('E') === '2'); });
+  t('SISCAN: voltar a regular reproduz o texto inicial', R() === r0);
+  S.setIn(u, 'contorno', 'irregular'); const rI = R();
+  t('SISCAN: categoria 4 traz recomendação Citopatológico / Histopatológico', /Mama direita: Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação: +Citopatológico/.test(rI));
+  S.undo(); t('SISCAN: Desfazer da troca de contorno volta a regular e a D 0', R() === r0 && cat('D') === '0' && q('[data-item="' + u + '"] [data-k="contorno"]').value === 'regular');
+  S.setIn(u, 'contorno', 'irregular'); q('[data-item="' + u + '"] [data-lat="B"]').click();
+  t('SISCAN: nódulo irregular em Bil → D 4 e E 4', cat('D') === '4' && cat('E') === '4' && (R().match(/Contorno: irregular/g) || []).length === 2);
+  S.setIn(q('[data-mama="E"] .item').dataset.item, 'contorno', 'lobulado');
+  t('SISCAN: contorno trocado na linha bilateral vale para as duas mamas (D 0, E 0)', (R().match(/Contorno: lobulado/g) || []).length === 2 && cat('D') === '0' && cat('E') === '0');
+  S.cls('D', '2'); S.setIn(u, 'contorno', 'espiculado');
+  t('SISCAN: com trava manual, contorno muda a frase mas não a categoria (aviso "automática seria 4")', /Contorno: espiculado/.test(R()) && cat('D') === '2' && cat('E') === '4' && /automática seria 4/.test(q('[data-div="D"]').textContent));
+  const rx = R(); S.reset(); t('SISCAN: Resetar depois do contorno → B2 densa', same(R(), EXP.expected['B2 densa']) && !q('[data-item]'));
+  S.undo(); t('SISCAN: Desfazer após Resetar devolve o nódulo espiculado', R() === rx && q('[data-item] [data-k="contorno"]').value === 'espiculado');
+  S.reset(); S.nodSc('E', 'irregular'); S.setIn(q('[data-mama="E"] .item').dataset.item, 'tam', '12');
+  S.setIn(q('[data-mama="E"] .item').dataset.item, 'loc', 'QIL');
+  t('SISCAN: contorno não apaga tamanho/localização/limite/US', /Nódulo: Localização: QIL Tamanho \(em mm\) 12 Contorno: irregular Limite parcialmente definido\nFez ultrassonografia\? Não/.test(R()));
+  t('SISCAN: sem erros de JS (contorno)', S.errs.length === 0, S.errs.join('; '));
+
+  // BI-RADS
+  const A = boot(), B = A.R, Q = x => A.d.querySelector(x), BRD = A.w.__MMG__.DATA.birads, bids = BRD.groups.flatMap(g => g.botoes.map(b => b.id));
+  const bc = x => { const m = B().match(new RegExp('^' + (x === 'D' ? 'Mama direita' : 'Mama esquerda') + ': BI-RADS® (\\w+)', 'm')); if (m) return m[1]; const g = B().match(/^Avaliação: BI-RADS® (\w+)/m); return g ? g[1] : null; };
+  t('BI-RADS: um único "Nódulo" (sem "Oval circunscrito" / "Irregular espiculado"); tipos especiais mantidos', bids.includes('nod-livre') && !bids.includes('nod-circ') && !bids.includes('nod-espic') &&
+    Q('[data-b="nod-livre"]').textContent === 'Nódulo' && ['nod-gord', 'nod-calc', 'nod-dbt1'].every(id => bids.includes(id)));
+  t('BI-RADS: assimetrias inalteradas (focal, global, 1 incidência, distorção)', ['as-assim', 'as-focal', 'as-global', 'as-dist'].every(id => bids.includes(id)));
+  A.side('D'); const ub = A.nodBr(); const ms = Q('[data-item="' + ub + '"] select[data-k="margem"]'), fs_ = Q('[data-item="' + ub + '"] select[data-k="forma"]');
+  t('BI-RADS: linha do nódulo com seletores de forma e margem (contorno), padrão oval circunscrito → 0',
+    [...ms.options].map(o => o.value).join('|') === 'circunscritas|obscurecidas|indistintas|espiculadas' && [...fs_.options].map(o => o.value).join('|') === 'oval|lobulado|redondo|irregular' &&
+    /^Nódulo oval, de margens circunscritas, isodenso, medindo __ mm, na mama direita\.$/m.test(B()) && bc('D') === '0' && /Margem \(contorno\)/.test(Q('[data-item="' + ub + '"]').textContent));
+  const b0 = B();
+  [['margem', 'obscurecidas', '0'], ['margem', 'indistintas', '4B'], ['margem', 'espiculadas', '4C'], ['forma', 'irregular', '5'], ['margem', 'circunscritas', '4B']].forEach(([k, v, c]) => { A.setIn(ub, k, v);
+    t('BI-RADS: ' + k + ' → ' + v + ' atualiza a frase e recalcula D = ' + c, B().includes(k === 'margem' ? 'de margens ' + v : 'Nódulo ' + v) && bc('D') === c && Q('[data-cls="D:' + (c === '0' ? '0a' : c) + '"]').classList.contains('on')); });
+  A.setIn(ub, 'margem', 'espiculadas'); A.setIn(ub, 'densidade', 'hiperdenso');
+  t('BI-RADS: irregular espiculado hiperdenso = frase do antigo atalho e categoria 5', /^Nódulo irregular, de margens espiculadas, hiperdenso, medindo __ mm, na mama direita\.$/m.test(B()) && bc('D') === '5');
+  A.undo(); A.undo(); t('BI-RADS: Desfazer volta margem/densidade passo a passo', /Nódulo irregular, de margens circunscritas, isodenso/.test(B()) && bc('D') === '4B');
+  A.reset(); t('BI-RADS: Resetar → laudo normal', B() === BR_NORMAL);
+  A.undo(); t('BI-RADS: Desfazer após Resetar recupera o nódulo', /Nódulo irregular, de margens circunscritas/.test(B()));
+  t('BI-RADS: sem erros de JS (contorno)', A.errs.length === 0, A.errs.join('; '));
 }
 
 /* ---------- 13. Copiar para o RIS ---------- */
