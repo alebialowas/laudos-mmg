@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laudos MMG</title>
+<style>
+  :root{
+    --bg:#f3f5f8; --panel:#ffffff; --panel2:#f8f9fb; --text:#1c2027; --muted:#6b7280;
+    --border:#e2e5ea; --accent:#0f5fa8; --accent-soft:#e8f1fb; --mono-bg:#fbfcfd;
+    --alt:#b45309; --alt-soft:#fff4e5; --ok:#15803d; --ok-soft:#e9f7ee; --mark:#fde68a; --danger:#b91c1c;
+    --fs:15px; --radius:10px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+  }
+  :root[data-theme="dark"]{
+    --bg:#121418; --panel:#1b1e25; --panel2:#20242c; --text:#e7e9ee; --muted:#9aa2af;
+    --border:#2d313a; --accent:#5aa4e6; --accent-soft:#1e2c3a; --mono-bg:#16191e;
+    --alt:#f59e0b; --alt-soft:#33270f; --ok:#4ade80; --ok-soft:#14261b; --mark:#715d12; --danger:#f87171;
+    --shadow:none;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121418; --panel:#1b1e25; --panel2:#20242c; --text:#e7e9ee; --muted:#9aa2af;
+      --border:#2d313a; --accent:#5aa4e6; --accent-soft:#1e2c3a; --mono-bg:#16191e;
+      --alt:#f59e0b; --alt-soft:#33270f; --ok:#4ade80; --ok-soft:#14261b; --mark:#715d12; --danger:#f87171;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--text); font-size:var(--fs);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;}
+  button,input,select,textarea{font:inherit; color:inherit;}
+  /* ---------- top bar ---------- */
+  .topbar{display:flex; align-items:center; gap:12px; padding:8px 14px; background:var(--panel);
+    border-bottom:1px solid var(--border); position:sticky; top:0; z-index:20; flex-wrap:wrap;}
+  .brand{font-weight:700; font-size:1rem; display:flex; align-items:center; gap:8px; white-space:nowrap;}
+  .brand .logo{width:26px;height:26px;border-radius:7px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.8rem;}
+  .brand .sub{font-weight:500; color:var(--muted); font-size:.8rem;}
+  .topbar .examname{font-weight:600; color:var(--accent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:38vw;}
+  .topbar .spacer{flex:1;}
+  .tb-group{display:flex; align-items:center; gap:6px; font-size:.85rem;}
+  .tb-group label{color:var(--muted);}
+  .seg{display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden;}
+  .seg button{background:transparent; border:none; padding:5px 12px; cursor:pointer; font-size:.82rem; color:var(--muted);}
+  .seg button.on{background:var(--accent); color:#fff;}
+  .seg.big button{padding:7px 16px; font-size:.9rem; font-weight:600;}
+  .iconbtn{background:transparent; border:1px solid var(--border); border-radius:8px; padding:5px 9px; cursor:pointer; font-size:.85rem;}
+  .iconbtn:hover{background:var(--accent-soft);}
+  select.small{padding:5px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); font-size:.84rem; max-width:340px;}
+  /* ---------- layout ---------- */
+  .layout{display:grid; grid-template-columns:250px minmax(0,1fr) minmax(360px,40%); gap:14px; padding:14px; align-items:start;}
+  @media (max-width:1250px){ .layout{grid-template-columns:220px minmax(0,1fr);} .preview-col{grid-column:1 / -1;} .preview-col .card{position:static;} }
+  @media (max-width:820px){ .layout{grid-template-columns:1fr; padding:8px;} .sidebar{position:static !important; max-height:none !important;} .sidebar.collapsed .examlist{display:none;} .topbar .examname{max-width:60vw;} }
+  .card{background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);}
+  /* ---------- sidebar ---------- */
+  .sidebar{position:sticky; top:62px; max-height:calc(100vh - 76px); overflow:auto; padding:10px;}
+  .sidebar input[type=search]{width:100%; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); margin-bottom:8px;}
+  .grp-title{font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:12px 6px 4px;}
+  .exam-btn{display:flex; align-items:center; width:100%; text-align:left; gap:6px; background:transparent; border:none; padding:7px 8px; border-radius:8px; cursor:pointer; font-size:.88rem;}
+  .exam-btn:hover{background:var(--accent-soft);}
+  .exam-btn.active{background:var(--accent); color:#fff;}
+  .exam-btn .nm{flex:1;}
+  .exam-btn .lr{font-size:.66rem; font-weight:700; opacity:.6; border:1px solid currentColor; border-radius:5px; padding:0 4px;}
+  .side-toggle{display:none;}
+  @media (max-width:820px){ .side-toggle{display:inline-block;} }
+  /* ---------- center ---------- */
+  .center{display:flex; flex-direction:column; gap:10px; min-width:0;}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 12px;}
+  .toolbar input[type=search]{flex:1; min-width:180px; padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg);}
+  .toolbar label{font-size:.8rem; color:var(--muted); display:flex; gap:4px; align-items:center; cursor:pointer;}
+  .btn{background:var(--accent); color:#fff; border:none; border-radius:8px; padding:7px 13px; font-size:.85rem; font-weight:600; cursor:pointer; white-space:nowrap;}
+  .btn.sec{background:var(--accent-soft); color:var(--accent);}
+  .btn.ghost{background:transparent; color:var(--muted); border:1px solid var(--border);}
+  .btn.ok{background:var(--ok); color:#fff;}
+  .btn:hover{filter:brightness(1.06);}
+  .btn:disabled{opacity:.45; cursor:default;}
+  .sec{overflow:hidden;}
+  .sec-h{display:flex; align-items:center; gap:8px; padding:9px 12px; user-select:none;}
+  .sec-h .tt{font-weight:650; font-size:.93rem; flex:1;}
+  .sec-h .src{font-size:.72rem; color:var(--muted);}
+  .pill{font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:20px; background:var(--ok-soft); color:var(--ok); white-space:nowrap;}
+  .pill.alt{background:var(--alt-soft); color:var(--alt);}
+  .pill.info{background:var(--accent-soft); color:var(--accent);}
+  .sec.base{border-left:4px solid var(--ok);}
+  .sec.find{border-left:4px solid var(--alt);}
+  .sec.words{border-left:4px solid var(--border);}
+  .sec-b{padding:0 12px 12px;}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:9px;}
+  .row .lbl{font-size:.75rem; color:var(--muted); font-weight:600;}
+  .chips{display:flex; flex-wrap:wrap; gap:6px;}
+  .chip{border:1px solid var(--border); background:var(--panel); border-radius:20px; padding:5px 11px; font-size:.82rem; cursor:pointer; line-height:1.25; text-align:left;}
+  .chip:hover{border-color:var(--accent);}
+  .chip.laudo{border-radius:9px; display:flex; flex-direction:column; gap:1px; max-width:100%;}
+  .chip.laudo .d{font-size:.72rem; color:var(--muted); font-weight:400;}
+  .chip.laudo.normal{border-color:var(--ok);}
+  .chip.laudo.normal .t{color:var(--ok);}
+  .chip.on{background:var(--alt); border-color:var(--alt); color:#fff;}
+  .chip.on .d,.chip.on .t{color:#fff !important;}
+  .chip.laudo.normal.on{background:var(--ok); border-color:var(--ok);}
+  .chip.word{font-size:.76rem; color:var(--muted); border-style:dashed;}
+  .chip.hl{outline:2px solid var(--accent); outline-offset:1px;}
+  .chip .k{font-size:.68rem; opacity:.7; margin-left:4px;}
+  .chip .t{font-weight:650;}
+  .pf{display:flex; flex-direction:column; gap:2px;}
+  .edited-banner{display:none; background:var(--alt-soft); color:var(--alt); font-size:.8rem; padding:6px 10px; gap:8px; align-items:center; border-radius:8px; margin-top:8px;}
+  .edited-banner.on{display:flex;}
+  .hint{font-size:.75rem; color:var(--muted); margin:6px 0 0;}
+  .empty{padding:14px; color:var(--muted); font-size:.88rem;}
+  .gres{display:flex; flex-direction:column; gap:4px; padding:0 12px 12px;}
+  .gres button{display:flex; gap:8px; align-items:baseline; text-align:left; background:var(--panel2); border:1px solid var(--border); border-radius:8px; padding:6px 9px; cursor:pointer; font-size:.82rem;}
+  .gres button:hover{border-color:var(--accent);}
+  .gres .w{font-size:.7rem; font-weight:700; color:var(--accent); white-space:nowrap;}
+  .gres .s{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1;}
+  /* ---------- preview ---------- */
+  .preview-col{align-self:stretch;}
+  .preview-col .card{position:sticky; top:62px; display:flex; flex-direction:column; max-height:calc(100vh - 76px);}
+  .pv-h{display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+  .pv-h .tt{font-weight:700; font-size:.9rem; flex:1;}
+  #report{flex:1; width:100%; border:none; resize:none; overflow:auto; padding:14px 16px; font-family:Georgia,"Times New Roman",serif; font-size:.95rem; line-height:1.6; background:var(--mono-bg); outline:none; min-height:420px;}
+  #report:focus{box-shadow:inset 0 0 0 2px var(--accent-soft);}
+  .pv-f{display:flex; gap:7px; padding:10px 12px; border-top:1px solid var(--border); flex-wrap:wrap; align-items:center;}
+  .pv-opts{display:flex; gap:12px; padding:6px 12px; font-size:.78rem; color:var(--muted); flex-wrap:wrap; border-top:1px solid var(--border); align-items:center;}
+  .pv-opts label{display:flex; gap:4px; align-items:center; cursor:pointer;}
+  .copy-main{font-size:1rem; padding:11px 20px; flex:1; min-width:200px;}
+  .copy-main .kb{font-size:.7rem; opacity:.75; font-weight:500; margin-left:6px;}
+  .copy-main.done{background:var(--ok);}
+  .fab{display:none; position:fixed; right:16px; bottom:16px; z-index:30; box-shadow:0 4px 14px rgba(0,0,0,.25); padding:12px 18px; font-size:.95rem;}
+  @media (max-width:1250px){ .fab{display:block;} }
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#111827; color:#fff; padding:9px 16px; border-radius:8px; font-size:.85rem; opacity:0; transition:opacity .2s; pointer-events:none; z-index:50;}
+  .toast.on{opacity:.95;}
+  .modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:40;}
+  .modal-bg.on{display:flex;}
+  .modal{background:var(--panel); border-radius:12px; padding:18px 20px; max-width:600px; width:92vw; max-height:85vh; overflow:auto;}
+  .modal h3{margin:0 0 10px;}
+  .modal table{width:100%; border-collapse:collapse; font-size:.86rem;}
+  .modal td{padding:5px 4px; border-bottom:1px solid var(--border);}
+  kbd{background:var(--panel2); border:1px solid var(--border); border-bottom-width:2px; border-radius:4px; padding:1px 5px; font-size:.78rem; font-family:inherit;}
+  @media print{
+    .fab,.topbar,.sidebar,.center,.pv-h,.pv-f,.pv-opts{display:none !important;}
+    .layout{display:block; padding:0;} .preview-col .card{position:static; border:none; max-height:none; box-shadow:none;}
+    #report{background:#fff; color:#000; overflow:visible;}
+  }
+  /* ---------- MMG ---------- */
+  .layout{grid-template-columns:240px minmax(0,1fr) minmax(380px,40%);}
+  .prof-seg button{padding:6px 14px; font-weight:650; font-size:.86rem;}
+  .sbh{font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; margin:10px 6px 4px;}
+  .exam-btn .o{font-size:.62rem; font-weight:700; opacity:.65;}
+  .chip.sug{outline:2px dashed var(--alt); outline-offset:1px;}
+  .chip.sug::after{content:" ★"; color:var(--alt); font-size:.7rem;}
+  .chip.on.sug::after{color:#fff;}
+  .chip.rasc{border-style:dashed;}
+  .chip.cat{border-radius:8px; min-width:40px; text-align:center;}
+  .catrow{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;}
+  .catrow .lbl{min-width:104px; font-size:.78rem; font-weight:650;}
+  .items{display:flex; flex-direction:column; gap:7px;}
+  .item{border:1px solid var(--border); border-left:4px solid var(--alt); border-radius:8px; padding:7px 9px; background:var(--panel2);}
+  .item .ih{display:flex; gap:8px; align-items:center; font-size:.82rem; font-weight:650;}
+  .item .ih .sd{font-size:.68rem; border:1px solid currentColor; border-radius:5px; padding:0 4px; opacity:.75;}
+  .item .ih .x{margin-left:auto; background:transparent; border:none; color:var(--danger); cursor:pointer; font-size:.95rem;}
+  .item .fl{display:flex; flex-wrap:wrap; gap:6px 10px; margin-top:6px;}
+  .fld{display:flex; flex-direction:column; gap:2px;}
+  .fld label{font-size:.68rem; color:var(--muted); font-weight:600;}
+  .fld input,.fld select{padding:4px 7px; border:1px solid var(--border); border-radius:6px; background:var(--panel); font-size:.82rem; font-variant-numeric:tabular-nums;}
+  .fld input.num{width:74px;} .fld input.txt{width:220px;}
+  .fld .auto{font-size:.66rem; color:var(--alt);}
+  .sugbox{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px; font-size:.8rem;}
+  .sugbox b{color:var(--alt);}
+  .legend{font-size:.72rem; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; padding:0 12px 10px;}
+  .legend .chip{pointer-events:none; padding:1px 8px; font-size:.7rem;}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <button class="iconbtn side-toggle" id="sideToggle" title="Mostrar/ocultar laudos">☰</button>
+  <div class="brand"><div class="logo">MG</div>Laudos MMG <span class="sub">Mobilemed</span></div>
+  <div class="tb-group"><label>Perfil</label><div class="seg prof-seg" id="profSeg"><button data-v="birads" title="ACR BI-RADS® v2025 (“6ª edição”)">BI-RADS v2025</button><button data-v="siscan" title="SISCAN / SISMAMA — máscaras OneLaudos">SISCAN</button></div></div>
+  <div class="examname" id="examName"></div>
+  <div class="spacer"></div>
+  <div class="tb-group" id="sideGroup"><label>Lado do achado</label><div class="seg big" id="sideSeg"><button data-v="D" title="Mama direita (Alt+D)">D</button><button data-v="E" title="Mama esquerda (Alt+E)">E</button><button data-v="B" title="Bilateral (Alt+B)">Bil</button></div></div>
+  <button class="iconbtn" id="fontBtn" title="Tamanho da fonte">A±</button>
+  <button class="iconbtn" id="themeBtn" title="Tema claro/escuro">◐</button>
+  <button class="iconbtn" id="helpBtn" title="Ajuda e atalhos (?)">?</button>
+</div>
+
+<div class="layout">
+  <aside class="card sidebar" id="sidebar">
+    <div class="sbh" id="varHead">Laudos</div>
+    <div class="examlist" id="varList"></div>
+  </aside>
+
+  <main class="center">
+    <div id="itemsSec"></div>
+    <div id="sections" class="center"></div>
+    <div id="conclSec"></div>
+  </main>
+
+  <section class="preview-col">
+    <div class="card">
+      <div class="pv-h">
+        <div class="tt">Laudo</div>
+        <span class="pill" id="statePill">—</span>
+        <button class="btn" id="copyTopBtn" title="Ctrl+Shift+C" style="padding:5px 11px">Copiar</button>
+      </div>
+      <textarea id="report" spellcheck="true"></textarea>
+      <div class="edited-banner" id="editBanner">Texto editado à mão: os próximos cliques são aplicados por cima da sua edição sempre que possível (Desfazer recupera).</div>
+      <div class="pv-opts">
+        <label title="Ao copiar: remove espaços no fim das linhas, espaços duplos e linhas em branco repetidas"><input type="checkbox" id="optClean" checked> Copiar limpo (RIS Mobilemed)</label>
+      </div>
+      <div class="pv-f">
+        <button class="btn copy-main" id="copyBtn" title="Ctrl+Shift+C ou Ctrl+Enter">Copiar laudo <span class="kb">Ctrl+Shift+C</span></button>
+        <button class="btn sec" id="undoBtn" title="Desfazer (Alt+Z)">↶ Desfazer</button>
+        <button class="btn sec" id="resetBtn" title="Recarregar o laudo normal do perfil (Alt+R)">Resetar</button>
+        <button class="btn ghost" id="clearBtn" title="Ctrl+Shift+L" style="color:var(--danger)">Limpar</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal-bg" id="helpModal"><div class="modal">
+  <h3>Como usar</h3>
+  <p style="font-size:.88rem;line-height:1.5;margin-top:0">1) Escolha o <b>perfil</b> no topo (<b>BI-RADS v2025</b> ou <b>SISCAN</b>). 2) Escolha a <b>variante</b> de laudo à esquerda: ela substitui o texto inteiro. 3) Escolha o <b>lado</b> (D / E / Bil) e clique nos botões de achado. O achado <b>substitui a frase normal no mesmo lugar</b> (ex.: “Ausência de nódulos.” → nódulo); no SISCAN ele entra logo após “Tipo de mama” da mama escolhida. Os campos (tamanho em mm, hora, quadrante, profundidade, distância do mamilo) aparecem em “Achados inseridos” e atualizam a frase ao vivo. A <b>conclusão</b> é por mama: o botão com ★ é a categoria <b>sugerida</b> pelos achados. Ela só muda quando você clica nela ou em “Aplicar sugestão”. No SISCAN, a frase de US em mamas densas entra/sai sozinha conforme o tipo de mama. Botões com borda tracejada são <b>rascunho</b> (redação proposta, a revisar); os demais vêm das máscaras OneLaudos (SISCAN) ou do léxico ACR v2025 (BI-RADS). Nada é enviado: tudo roda neste navegador e só as preferências (tema, fonte, perfil) ficam salvas.</p>
+  <table>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> ou <kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Copiar laudo (texto limpo para o RIS)</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>D</kbd> / <kbd>E</kbd> / <kbd>B</kbd></td><td>Lado direito / esquerdo / bilateral</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Variante de laudo (1 = primeira)</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>P</kbd></td><td>Trocar perfil</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>S</kbd></td><td>Aplicar a categoria sugerida</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Desfazer</td></tr>
+    <tr><td><kbd>Alt</kbd>+<kbd>R</kbd></td><td>Resetar para o laudo normal</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Limpar o editor</td></tr>
+  </table>
+  <p class="hint" id="aboutData"></p>
+  <p style="text-align:right;margin-bottom:0"><button class="btn" id="helpClose">Fechar</button></p>
+</div></div>
+<button class="btn fab" id="copyFab" title="Copiar laudo (Ctrl+Shift+C)">Copiar laudo</button>
+<div class="toast" id="toast"></div>
+
+<script type="application/json" id="mmg-data">{"app":"Laudos MMG","generated":"30/10/2026 14:38 (UTC-3)","quads":[{"c":"QSL","ext":"quadrante superolateral"},{"c":"QIL","ext":"quadrante inferolateral"},{"c":"QSM","ext":"quadrante superomedial"},{"c":"QIM","ext":"quadrante inferomedial"},{"c":"UQlat","ext":"junção dos quadrantes laterais"},{"c":"UQsup","ext":"junção dos quadrantes superiores"},{"c":"UQmed","ext":"junção dos quadrantes mediais"},{"c":"UQinf","ext":"junção dos quadrantes inferiores"},{"c":"RRA","ext":"região retroareolar"},{"c":"RC","ext":"região central"},{"c":"PA","ext":"prolongamento axilar"}],"horaMap":{"D":{"12":"UQsup","1":"QSM","2":"QSM","3":"UQmed","4":"QIM","5":"QIM","6":"UQinf","7":"QIL","8":"QIL","9":"UQlat","10":"QSL","11":"QSL"},"E":{"12":"UQsup","1":"QSL","2":"QSL","3":"UQlat","4":"QIL","5":"QIL","6":"UQinf","7":"QIM","8":"QIM","9":"UQmed","10":"QSM","11":"QSM"}},"birads":{"nome":"BI-RADS® v2025","groups":[{"id":"exame","nome":"Exame","lado":false,"botoes":[{"id":"bx-bil","title":"Bilateral","slot":"exame","mode":"exame","text":"BIL","origem":"rascunho","lado":false},{"id":"bx-d","title":"Só mama direita","slot":"exame","mode":"exame","text":"D","origem":"rascunho","lado":false},{"id":"bx-e","title":"Só mama esquerda","slot":"exame","mode":"exame","text":"E","origem":"rascunho","lado":false}]},{"id":"ind","nome":"Indicação","lado":false,"single":"ind","botoes":[{"id":"ind-rastr","title":"Rastreamento","slot":"ind","mode":"set","text":"Indicação: rastreamento (paciente assintomática).","origem":"rascunho","lado":false},{"id":"ind-diag","title":"Diagnóstica","slot":"ind","mode":"set","text":"Indicação: avaliação diagnóstica — {queixa}.","origem":"rascunho","fields":["queixa"],"f":{"queixa":"nódulo palpável na mama direita"},"lado":false},{"id":"ind-bi3","title":"Controle BI-RADS 3","slot":"ind","mode":"set","text":"Indicação: controle de curto intervalo de achado provavelmente benigno (BI-RADS® 3) descrito em exame de {data}.","origem":"rascunho","fields":["data"],"lado":false},{"id":"ind-cancer","title":"Câncer conhecido","slot":"ind","mode":"set","text":"Indicação: câncer de mama comprovado por biópsia, antes do tratamento definitivo.","origem":"rascunho","lado":false},{"id":"ind-poscir","title":"Pós-cirurgia conservadora","slot":"ind","mode":"set","text":"Indicação: rastreamento pós-tratamento de câncer de mama (cirurgia conservadora {lado_cir}).","origem":"rascunho","fields":["lado_cir"],"f":{"lado_cir":"direita"},"lado":false},{"id":"ind-mastec","title":"Pós-mastectomia","slot":"ind","mode":"set","text":"Indicação: rastreamento pós-tratamento de câncer de mama (mastectomia {oposta}).","origem":"rascunho","lado":false}]},{"id":"comp","nome":"Comparação","lado":false,"single":"comp","botoes":[{"id":"comp-sem","title":"Sem prévios","slot":"comp","mode":"set","text":"Comparação: sem exames anteriores disponíveis para comparação.","origem":"rascunho","lado":false},{"id":"comp-estavel","title":"Estável","slot":"comp","mode":"set","text":"Comparação: exame(s) de {data}, sem alterações significativas no intervalo.","origem":"rascunho","fields":["data"],"lado":false},{"id":"comp-mudou","title":"Mudança","slot":"comp","mode":"set","text":"Comparação: exame(s) de {data}; {mudanca}.","origem":"rascunho","fields":["data","mudanca"],"f":{"mudanca":"descrever a mudança"},"lado":false},{"id":"comp-need","title":"Prévios necessários (0)","slot":"comp","mode":"set","text":"Comparação: exames anteriores não disponíveis; necessários para comparação.","origem":"rascunho","sug":"0b","lado":false}]},{"id":"tec","nome":"Técnica","lado":false,"botoes":[{"id":"tec-dm","title":"2D (DM)","slot":"tec","mode":"tec","text":"dm","origem":"rascunho","lado":false},{"id":"tec-dbt","title":"Tomossíntese (DBT + SM)","slot":"tec","mode":"tec","text":"dbt","origem":"rascunho","lado":false},{"id":"tec-imp","title":"Implantes (Eklund)","slot":"tec","mode":"toggle","text":"implantes","origem":"rascunho","lado":false},{"id":"tec-compl","title":"Incid. complementares","slot":"tec","mode":"ins","text":"Incidências complementares {da_mama}: {incidencias}.","origem":"rascunho","lado":true,"fields":["incidencias"],"f":{"incidencias":"compressão localizada e magnificação"}},{"id":"tec-cad","title":"CAD/IA","slot":"tec","mode":"ins","text":"Utilizado sistema de detecção auxiliada por computador/inteligência artificial como ferramenta de apoio.","origem":"rascunho","lado":false}]},{"id":"dens","nome":"Densidade mamária (v2025)","lado":false,"botoes":[{"id":"dens-a","title":"A","slot":"dens","mode":"dens","text":"A","origem":"lexico_acr_v2025","lado":false},{"id":"dens-b","title":"B","slot":"dens","mode":"dens","text":"B","origem":"lexico_acr_v2025","lado":false},{"id":"dens-c","title":"C","slot":"dens","mode":"dens","text":"C","origem":"lexico_acr_v2025","lado":false},{"id":"dens-d","title":"D","slot":"dens","mode":"dens","text":"D","origem":"lexico_acr_v2025","lado":false}]},{"id":"nod","nome":"Nódulo (massa)","lado":true,"botoes":[{"id":"nod-livre","title":"Nódulo (montar)","slot":"nod","mode":"rep","text":"Nódulo {forma}, de margens {margem}, {densidade}, medindo {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["forma","margem","densidade","tam","hora","quad","prof","dist"],"f":{"forma":"oval","margem":"circunscritas","densidade":"isodenso"},"sug":"nod","lado":true,"split":true},{"id":"nod-circ","title":"Oval circunscrito","slot":"nod","mode":"rep","text":"Nódulo oval, de margens circunscritas, isodenso, medindo {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"0a","lado":true,"split":true},{"id":"nod-espic","title":"Irregular espiculado","slot":"nod","mode":"rep","text":"Nódulo irregular, de margens espiculadas, hiperdenso, medindo {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"5","lado":true,"split":true},{"id":"nod-gord","title":"Contendo gordura","slot":"nod","mode":"rep","text":"Nódulo contendo gordura, de margens circunscritas, medindo {tam}, {loc}, de aspecto benigno ({tipo_gord}).","origem":"lexico_acr_v2025","fields":["tam","hora","quad","tipo_gord"],"sug":"2","lado":true,"split":true},{"id":"nod-calc","title":"Calcificado (fibroadenoma)","slot":"nod","mode":"rep","text":"Nódulo com calcificações grosseiras, {loc}, compatível com fibroadenoma involuído.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"2","lado":true,"split":true},{"id":"nod-dbt1","title":"Visto só na DBT (1 incid.)","slot":"nod","mode":"rep","text":"Nódulo {forma}, de margens {margem}, identificado apenas na incidência {incid} à tomossíntese, medindo {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["forma","margem","incid","tam","hora","quad","prof","dist"],"f":{"forma":"oval","margem":"circunscritas","incid":"craniocaudal"},"sug":"0a","lado":true,"split":true}]},{"id":"calcb","nome":"Calcificações tipicamente benignas","lado":true,"botoes":[{"id":"calcb-esparsas","title":"Esparsas (vasculares e grosseiras)","slot":"calc","mode":"ins","text":"Calcificações tipicamente benignas esparsas (vasculares e grosseiras) {na_mama}.","origem":"rascunho","sug":"2","lado":true},{"id":"calcb-cutaneas","title":"Cutâneas","slot":"calc","mode":"ins","text":"Calcificações cutâneas {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-vasculares","title":"Vasculares","slot":"calc","mode":"ins","text":"Calcificações vasculares {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-grosseiras","title":"Grosseiras","slot":"calc","mode":"ins","text":"Calcificações grosseiras {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-bastao","title":"Grandes em bastão","slot":"calc","mode":"ins","text":"Calcificações grandes em bastão {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-redondas","title":"Redondas","slot":"calc","mode":"ins","text":"Calcificações redondas {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-anel","title":"Em anel","slot":"calc","mode":"ins","text":"Calcificações em anel {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-sedimentadas","title":"Sedimentadas (layering)","slot":"calc","mode":"ins","text":"Calcificações sedimentadas (em camadas) {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true},{"id":"calcb-sutura","title":"De sutura","slot":"calc","mode":"ins","text":"Calcificações de sutura {distrib_ben} {na_mama}.","origem":"lexico_acr_v2025","fields":["distrib_ben"],"f":{"distrib_ben":"esparsas"},"sug":"2","lado":true}]},{"id":"calcs","nome":"Calcificações suspeitas","lado":true,"botoes":[{"id":"calcs-livre","title":"Calcificações (montar)","slot":"calc","mode":"rep","text":"Calcificações {morfologia}, de distribuição {distribuicao}, ocupando área de {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["morfologia","distribuicao","tam","hora","quad","prof","dist"],"f":{"morfologia":"amorfas","distribuicao":"agrupada"},"sug":"calc","lado":true,"split":true},{"id":"calcs-amorf","title":"Amorfas agrupadas","slot":"calc","mode":"rep","text":"Calcificações amorfas, de distribuição agrupada, ocupando área de {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"4B","lado":true,"split":true},{"id":"calcs-pleo","title":"Finas pleomórficas","slot":"calc","mode":"rep","text":"Calcificações finas pleomórficas, de distribuição agrupada, ocupando área de {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"4B","lado":true,"split":true},{"id":"calcs-lin","title":"Finas lineares segmentares","slot":"calc","mode":"rep","text":"Calcificações finas lineares ramificadas, de distribuição segmentar, ocupando área de {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"4C","lado":true,"split":true},{"id":"calcs-redgr","title":"Redondas (grupo único)","slot":"calc","mode":"rep","text":"Grupo único de calcificações redondas, ocupando área de {tam}, {loc}.","origem":"lexico_acr_v2025","fields":["tam","hora","quad"],"sug":"3","lado":true,"split":true}]},{"id":"assim","nome":"Assimetrias e distorção","lado":true,"botoes":[{"id":"as-assim","title":"Assimetria (1 incid.)","slot":"assim","mode":"rep","text":"Assimetria visível apenas na incidência {incid}, {loc}.","origem":"lexico_acr_v2025","fields":["incid","quad","prof"],"f":{"incid":"craniocaudal"},"sug":"0a","lado":true,"split":true},{"id":"as-focal","title":"Assimetria focal","slot":"assim","mode":"rep","text":"Assimetria focal medindo {tam}, {loc}, sem nódulo, distorção ou calcificações associadas.","origem":"lexico_acr_v2025","fields":["tam","hora","quad","prof","dist"],"sug":"0a","lado":true,"split":true},{"id":"as-global","title":"Assimetria global","slot":"assim","mode":"rep","text":"Assimetria global {na_mama}, ocupando o {quad_ext}, sem nódulo, distorção ou calcificações suspeitas associadas, compatível com variação da normalidade.","origem":"lexico_acr_v2025","fields":["quad"],"sug":"2","lado":true,"split":true},{"id":"as-dist","title":"Distorção arquitetural","slot":"assim","mode":"rep","text":"Distorção arquitetural sem nódulo definido, {loc}.","origem":"lexico_acr_v2025","fields":["hora","quad","prof","dist"],"sug":"4","lado":true,"split":true},{"id":"as-distcir","title":"Distorção pós-cirúrgica","slot":"assim","mode":"rep","text":"Distorção arquitetural no sítio de cirurgia prévia, {loc}, compatível com alteração cicatricial.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"2","lado":true,"split":true},{"id":"as-poscir","title":"Pós-cirurgia conservadora","slot":"assim","mode":"rep","text":"Alterações pós-cirúrgicas {na_mama}, com distorção arquitetural e cicatriz cutânea no sítio cirúrgico, estáveis.","origem":"rascunho","sug":"2","alt":"Ausência de outras assimetrias ou distorção arquitetural.","lado":true}]},{"id":"sec","nome":"Achados secundários (v2025) — ligam ao último achado","lado":false,"botoes":[{"id":"sec-calc","title":"+ Calcificações no achado","slot":"sec","mode":"sec","text":"Associam-se ao achado calcificações {morfologia}.","origem":"lexico_acr_v2025","fields":["morfologia"],"f":{"morfologia":"finas pleomórficas"},"lado":false},{"id":"sec-dist","title":"+ Distorção","slot":"sec","mode":"sec","text":"Associa-se distorção arquitetural adjacente.","origem":"lexico_acr_v2025","lado":false},{"id":"sec-adeno","title":"+ Adenopatia axilar","slot":"sec","mode":"sec","text":"Associa-se linfonodomegalia axilar homolateral de aspecto atípico.","origem":"lexico_acr_v2025","lado":false}]},{"id":"linf","nome":"Linfonodos","lado":true,"botoes":[{"id":"lf-intra","title":"Intramamário normal","slot":"nod","mode":"ins","text":"Linfonodo intramamário de aspecto habitual (reniforme, com hilo adiposo), {loc}.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"2","lado":true,"split":true},{"id":"lf-intranor","title":"Intramamário anormal","slot":"nod","mode":"ins","text":"Linfonodo intramamário de aspecto atípico, {loc}, com {alteracao_lf}.","origem":"lexico_acr_v2025","fields":["hora","quad","alteracao_lf"],"sug":"0a","lado":true,"split":true},{"id":"lf-axanor","title":"Axilar anormal","slot":"linf","mode":"rep","text":"Linfonodo(s) axilar(es) {ax_lado} de aspecto atípico, com {alteracao_lf}, o maior medindo {tam}.","origem":"lexico_acr_v2025","fields":["alteracao_lf","tam"],"sug":"0a","lado":true}]},{"id":"ductos","nome":"Ductos dilatados","lado":true,"botoes":[{"id":"du-mult","title":"Múltiplos (benigno)","slot":"assim","mode":"ins","text":"Múltiplos ductos dilatados na região retroareolar {da_mama}, de aspecto benigno.","origem":"lexico_acr_v2025","sug":"2","lado":true},{"id":"du-sol-ben","title":"Solitário (assintomática)","slot":"assim","mode":"ins","text":"Ducto dilatado solitário na região retroareolar {da_mama}, sem achados suspeitos associados.","origem":"lexico_acr_v2025","sug":"2","lado":true},{"id":"du-sol-sus","title":"Solitário (suspeito)","slot":"assim","mode":"ins","text":"Ducto dilatado solitário na região retroareolar {da_mama}, {contexto_duct}.","origem":"rascunho","fields":["contexto_duct"],"f":{"contexto_duct":"em exame basal / com descarga papilar"},"sug":"0a","lado":true}]},{"id":"assoc","nome":"Características associadas","lado":true,"botoes":[{"id":"ac-retpele","title":"Retração da pele","slot":"pele","mode":"rep","text":"Retração da pele {na_mama}{quad_sp}.","origem":"lexico_acr_v2025","fields":["quad"],"lado":true,"split":true},{"id":"ac-retmam","title":"Retração do mamilo","slot":"pele","mode":"rep","text":"Retração do mamilo {da_mama}.","origem":"lexico_acr_v2025","lado":true},{"id":"ac-espele","title":"Espessamento cutâneo","slot":"pele","mode":"rep","text":"Espessamento cutâneo {focal_difuso} {na_mama} (espessura de {tam}).","origem":"lexico_acr_v2025","fields":["focal_difuso","tam"],"f":{"focal_difuso":"difuso"},"lado":true},{"id":"ac-trab","title":"Espessamento trabecular","slot":"pele","mode":"ins","text":"Espessamento trabecular {na_mama}.","origem":"lexico_acr_v2025","lado":true},{"id":"ac-lescut","title":"Lesão cutânea","slot":"pele","mode":"ins","text":"Lesão cutânea projetada sobre a {mama}{quad_sp}, marcada no exame.","origem":"lexico_acr_v2025","fields":["quad"],"sug":"2","lado":true,"split":true}]},{"id":"espec","nome":"Casos especiais / pós-procedimento","lado":true,"botoes":[{"id":"es-imp-int","title":"Implante íntegro","slot":"topo","mode":"ins","text":"Implante mamário {tipo_implante} {posicao_implante} {na_mama}, sem sinais mamográficos de ruptura extracapsular.","origem":"lexico_acr_v2025","fields":["tipo_implante","posicao_implante"],"textB":"Implantes mamários {tipo_implante} {posicao_implante}, de contornos regulares, sem sinais mamográficos de ruptura extracapsular.","f":{"tipo_implante":"de silicone","posicao_implante":"retroglandulares"},"sug":"2","lado":true},{"id":"es-imp-rupt","title":"Ruptura extracapsular","slot":"topo","mode":"ins","text":"Implante mamário com silicone extracapsular, {loc}, compatível com ruptura extracapsular.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"4","lado":true,"split":true},{"id":"es-injet","title":"Silicone livre/injetável","slot":"topo","mode":"ins","text":"Densidades difusas {na_mama}, compatíveis com material injetado (silicone livre/biopolímero), que reduzem a sensibilidade do exame.","origem":"lexico_acr_v2025","sug":"2","lado":true},{"id":"es-mastec","title":"Status pós-mastectomia","slot":"topo","mode":"ins","text":"Status pós-mastectomia {oposta}.","origem":"rascunho","lado":false,"sug":"2"},{"id":"es-clipe","title":"Clipe metálico","slot":"nod","mode":"ins","text":"Clipe metálico no sítio de biópsia prévia, {loc}.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"2","lado":true,"split":true},{"id":"es-cisto-ole","title":"Cisto oleoso / necrose gordurosa","slot":"nod","mode":"ins","text":"Cisto oleoso compatível com necrose gordurosa, {loc}.","origem":"lexico_acr_v2025","fields":["hora","quad"],"sug":"2","lado":true,"split":true},{"id":"es-gineco","title":"Ginecomastia","slot":"topo","mode":"ins","text":"Tecido fibroglandular retroareolar {padrao_gineco} {na_mama}, compatível com ginecomastia.","origem":"lexico_acr_v2025","fields":["padrao_gineco"],"f":{"padrao_gineco":"nodular"},"sug":"2","lado":true},{"id":"es-masc","title":"Exame masculino","slot":"masc","mode":"toggle","text":"masc","origem":"rascunho","lado":false}]}],"sel":{"forma":["oval","lobulado","redondo","irregular"],"margem":["circunscritas","obscurecidas","indistintas","espiculadas"],"densidade":["contendo gordura","hipodenso","isodenso","hiperdenso"],"morfologia":["amorfas","grosseiras heterogêneas","finas pleomórficas","finas lineares ou finas lineares ramificadas"],"distribuicao":["agrupada","regional","difusa","linear","segmentar"],"distrib_ben":["esparsas","agrupadas","difusas","regionais","lineares","segmentares"],"prof":["terço anterior","terço médio","terço posterior"],"incid":["craniocaudal","mediolateral oblíqua"],"focal_difuso":["focal","difuso"],"tipo_implante":["de silicone","salinos"],"posicao_implante":["retroglandulares","retropeitorais"],"alteracao_lf":["perda do hilo adiposo","espessamento cortical","aumento de densidade","contornos irregulares"],"padrao_gineco":["nodular","dendrítico","difuso"],"lado_cir":["direita","esquerda"],"tipo_gord":["lipoma","fibroadenolipoma (hamartoma)","cisto oleoso"]},"cats":[{"cat":"0a","titulo":"BI-RADS® 0 – Incompleto: necessita de avaliação adicional por imagem","rec":"Avaliação adicional por imagem ({avaliacao}).","curto":"BI-RADS® 0"},{"cat":"0b","titulo":"BI-RADS® 0 – Incompleto: necessita de exames anteriores para comparação","rec":"Comparação com exame(s) anterior(es).","curto":"BI-RADS® 0"},{"cat":"1","titulo":"BI-RADS® 1 – Negativo","rec":"Rastreamento mamográfico de rotina.","curto":"BI-RADS® 1"},{"cat":"2","titulo":"BI-RADS® 2 – Benigno","rec":"Rastreamento mamográfico de rotina.","curto":"BI-RADS® 2"},{"cat":"3","titulo":"BI-RADS® 3 – Provavelmente benigno","rec":"Controle mamográfico de curto intervalo (6 meses) ou vigilância continuada.","curto":"BI-RADS® 3"},{"cat":"4","titulo":"BI-RADS® 4 – Suspeito","rec":"Diagnóstico tecidual (biópsia).","curto":"BI-RADS® 4"},{"cat":"4A","titulo":"BI-RADS® 4A – Baixa suspeita de malignidade","rec":"Diagnóstico tecidual (biópsia).","curto":"BI-RADS® 4A"},{"cat":"4B","titulo":"BI-RADS® 4B – Moderada suspeita de malignidade","rec":"Diagnóstico tecidual (biópsia).","curto":"BI-RADS® 4B"},{"cat":"4C","titulo":"BI-RADS® 4C – Alta suspeita de malignidade","rec":"Diagnóstico tecidual (biópsia).","curto":"BI-RADS® 4C"},{"cat":"5","titulo":"BI-RADS® 5 – Altamente sugestivo de malignidade","rec":"Diagnóstico tecidual (biópsia).","curto":"BI-RADS® 5"},{"cat":"6","titulo":"BI-RADS® 6 – Malignidade conhecida comprovada por biópsia","rec":"Acompanhamento clínico com cirurgião e/ou oncologista e terapia local definitiva (geralmente cirurgia), quando clinicamente apropriado.","curto":"BI-RADS® 6"}],"extras":[{"id":"cc-diagneg","title":"+ Queixa clínica c/ exame negativo","text":"A conduta diante da alteração clínica deve ser definida pelo exame físico; mamografia negativa não exclui a necessidade de avaliação complementar (ultrassonografia) ou de tecido.","origem":"rascunho"},{"id":"cc-palp","title":"+ Palpável c/ imagem negativa","text":"A conduta diante da alteração palpável deve ser definida clinicamente, podendo incluir avaliação cirúrgica e/ou diagnóstico tecidual.","origem":"rascunho"},{"id":"cc-6extra","title":"+ Achado adicional na cat. 6","text":"Recomenda-se ainda {conduta_extra} para o achado adicional, não relacionado ao câncer conhecido.","origem":"rascunho","fields":["conduta_extra"],"f":{"conduta_extra":"biópsia"}}],"dens":{"plural":{"A":"Densidade mamária: (A) as mamas são quase inteiramente adiposas.","B":"Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.","C":"Densidade mamária: (C) as mamas são heterogeneamente densas, o que pode ocultar pequenos nódulos.","D":"Densidade mamária: (D) as mamas são extremamente densas, o que reduz a sensibilidade da mamografia."},"singular":{"A":"Densidade mamária: (A) a mama é quase inteiramente adiposa.","B":"Densidade mamária: (B) há áreas esparsas de densidade fibroglandular.","C":"Densidade mamária: (C) a mama é heterogeneamente densa, o que pode ocultar pequenos nódulos.","D":"Densidade mamária: (D) a mama é extremamente densa, o que reduz a sensibilidade da mamografia."}},"normais":{"nod":"Ausência de nódulos.","calc":"Ausência de calcificações suspeitas.","assim":"Ausência de assimetrias ou distorção arquitetural.","pele":"Pele e complexo areolopapilar sem alterações.","linf":"Linfonodos axilares de aspecto habitual.","linf1":"Linfonodo axilar de aspecto habitual."},"variants":[{"id":"br0","title":"NORMAL (BI-RADS 1)","recipe":[]},{"id":"br1","title":"BENIGNO (BI-RADS 2)","recipe":[["side","B"],["btn","calcb-esparsas"],["apply"]]},{"id":"br2","title":"DIAGNÓSTICA normal (queixa clínica)","recipe":[["btn","ind-diag"],["btn","cc-diagneg"]]},{"id":"br3","title":"IMPLANTES (bilateral)","recipe":[["btn","tec-imp"],["side","B"],["btn","es-imp-int"],["apply"]]},{"id":"br4","title":"MASTECTOMIA esquerda (exame da mama direita)","recipe":[["btn","bx-d"],["btn","ind-mastec"],["btn","es-mastec"],["apply"]]},{"id":"br5","title":"PÓS-CIRURGIA conservadora (direita)","recipe":[["btn","ind-poscir"],["side","D"],["btn","as-poscir"],["apply"]]},{"id":"br6","title":"MASCULINA / ginecomastia","recipe":[["btn","es-masc"],["btn","ind-diag"],["field","ind","queixa","aumento do volume mamário"],["side","B"],["btn","es-gineco"],["apply"]]},{"id":"br7","title":"INCOMPLETO – exames anteriores (BI-RADS 0)","recipe":[["btn","comp-need"],["apply"]]}],"base":{"tec":"dm","dens":"B","ind":"ind-rastr","comp":"comp-sem","cls":"1"},"hier":["5","4C","4B","4A","4","0a","0b","6","3","2","1"],"denseCls":["C","D"]},"siscan":{"nome":"SISCAN / SISMAMA","L":{"obs_us":"Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas."},"head":"Programa Nacional de Controle do Câncer de Mama","foot":"Laudo estruturado de acordo com o padrão do SISMAMA (Sistema de Informação do Câncer de Mama).","mag":"Observações gerais:   Sugere-se magnificação.","usLine":"A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.","cls":{"0":"Categoria BI-RADS 0 - Avaliação adicional com ultrassonografia\nRecomendação: Complementação com ultrassonografia","1":"Categoria BI-RADS 1 - Sem achados mamográficos\nRecomendação:  Mamografia em até 2 anos","2":"Categoria BI-RADS 2 - Achados mamográficos benignos\nRecomendação:  Mamografia em até 2 anos","3":"Categoria BI-RADS 3 - Achados mamográficos provavelmente benignos\nRecomendação: Controle radiológico em 6 meses","4":"Categoria BI-RADS 4 - Achados mamográficos suspeitos\nRecomendação:  Citopatológico / Histopatológico","5":"Categoria BI-RADS 5 - Achados mamográficos altamente suspeitos\nRecomendação:  Citopatológico / Histopatológico","6":"Categoria BI-RADS 6 - Achados mamográficos já biopsiados com diagnóstico de câncer\nRecomendação: Terapêutica específica"},"clsOrig":{"0":"mascara","1":"rascunho","2":"mascara","3":"mascara (corrigida)","4":"mascara","5":"rascunho","6":"rascunho"},"groups":[{"id":"exame","nome":"Exame","lado":false,"botoes":[{"id":"ex-bil","title":"Bilateral","op":"exame","origem":"mascara_onelaudos","val":"BIL"},{"id":"ex-d","title":"Só direita","op":"exame","origem":"mascara_onelaudos","val":"D"},{"id":"ex-e","title":"Só esquerda","op":"exame","origem":"mascara_onelaudos","val":"E"}]},{"id":"nimg","nome":"Número de imagens","lado":false,"botoes":[{"id":"ni-4","title":"4","op":"nimg","origem":"mascara_onelaudos","val":"4"},{"id":"ni-8","title":"8 (próteses)","op":"nimg","origem":"mascara_onelaudos","val":"8"},{"id":"ni-2","title":"2 (unilateral)","op":"nimg","origem":"mascara_onelaudos","val":"2"}]},{"id":"pele","nome":"Pele","lado":true,"botoes":[{"id":"pe-n","title":"Normal","op":"pele","origem":"mascara_onelaudos","val":"Normal"},{"id":"pe-e","title":"Espessada","op":"pele","origem":"rascunho","val":"Espessada"},{"id":"pe-r","title":"Retraída","op":"pele","origem":"rascunho","val":"Retraída"},{"id":"pe-er","title":"Espessada e retraída","op":"pele","origem":"rascunho","val":"Espessada, Retraída"}]},{"id":"tipo","nome":"Tipo de mama","lado":true,"botoes":[{"id":"ti-pd","title":"Pred. densa","op":"tipo","origem":"mascara_onelaudos","val":"Predominantemente densa"},{"id":"ti-pa","title":"Pred. adiposa","op":"tipo","origem":"mascara_onelaudos","val":"Predominantemente adiposa"},{"id":"ti-a","title":"Adiposa","op":"tipo","origem":"mascara_onelaudos","val":"Adiposa"},{"id":"ti-d","title":"Densa","op":"tipo","origem":"rascunho","val":"Densa"},{"id":"ti-imp","title":"Parênquima deslocado (implante)","op":"tipo","origem":"rascunho","val":"Parênquima deslocado anteriormente pelo implante"},{"id":"ti-rec","title":"Mama reconstruída","op":"tipo","origem":"rascunho","val":"Mama reconstruída"}]},{"id":"achados","nome":"Achados (entram após “Tipo de mama”)","lado":true,"botoes":[{"id":"ac-nod","title":"Nódulo","op":"achado","origem":"mascara_onelaudos","val":"nod","f":{"contorno":"regular"}},{"id":"ac-nodi","title":"Nódulo irregular","op":"achado","origem":"mascara_onelaudos","val":"nod","f":{"contorno":"irregular"}},{"id":"ac-mc","title":"Microcalcificações","op":"achado","origem":"mascara_onelaudos","val":"mc"},{"id":"ac-af","title":"Assimetria focal","op":"achado","origem":"mascara_onelaudos","val":"af"},{"id":"ac-ad","title":"Assimetria difusa","op":"achado","origem":"rascunho","val":"ad"},{"id":"ac-den","title":"Área densa","op":"achado","origem":"rascunho","val":"den"},{"id":"ac-dis","title":"Distorção focal","op":"achado","origem":"rascunho","val":"dis"},{"id":"ac-duc","title":"Dilatação ductal isolada","op":"achado","origem":"rascunho","val":"duc"}]},{"id":"linf","nome":"Linfonodos axilares","lado":true,"botoes":[{"id":"li-n","title":"Normais","op":"linf","origem":"mascara_onelaudos","val":"Normais"},{"id":"li-nv","title":"Não visibilizados","op":"linf","origem":"mascara_onelaudos","val":"Não visibilizados"},{"id":"li-a","title":"Aumentados","op":"linf","origem":"rascunho","val":"Aumentados"},{"id":"li-d","title":"Densos","op":"linf","origem":"rascunho","val":"Densos"},{"id":"li-c","title":"Confluentes","op":"linf","origem":"rascunho","val":"Confluentes"}]},{"id":"ben","nome":"Achados benignos (liga/desliga na linha)","lado":true,"botoes":[{"id":"be-calc","title":"Calcificações tipicamente benignas","op":"ben","origem":"mascara_onelaudos","val":"Calcificações tipicamente benignas"},{"id":"be-lin","title":"Linfonodo intramamário","op":"ben","origem":"mascara_onelaudos","val":"Linfonodo intramamário"},{"id":"be-cir","title":"Distorção por cirurgia","op":"ben","origem":"mascara_onelaudos","val":"Distorção arquitetural por cirurgia"},{"id":"be-imp","title":"Implante sem ruptura","op":"ben","origem":"mascara_onelaudos","val":"Implante sem sinais de ruptura"},{"id":"be-impr","title":"Implante com ruptura","op":"ben","origem":"rascunho","val":"Implante com sinais de ruptura"},{"id":"be-vas","title":"Calcificações vasculares","op":"ben","origem":"rascunho","val":"Calcificações vasculares"},{"id":"be-lip","title":"Nód. gordura (lipoma)","op":"ben","origem":"rascunho","val":"Nódulo com densidade de gordura (sugere lipoma)"},{"id":"be-fad","title":"Nód. calcificado (fibroadenoma)","op":"ben","origem":"rascunho","val":"Nódulo calcificado (sugere fibroadenoma)"},{"id":"be-fal","title":"Nód. heterogêneo (fibroadenolipoma)","op":"ben","origem":"rascunho","val":"Nódulo com densidade heterogênea (sugere fibroadenolipoma)"},{"id":"be-cis","title":"Cisto oleoso","op":"ben","origem":"rascunho","val":"Cisto oleoso (esteatonecrose)"},{"id":"be-gin","title":"Ginecomastia","op":"ben","origem":"rascunho","val":"Ginecomastia"},{"id":"be-ect","title":"Ectasia ductal","op":"ben","origem":"rascunho","val":"Ectasia ductal"},{"id":"bi1","title":"BI-RADS 1 (sem achados benignos)","op":"bi1","origem":"rascunho","nota":"Remove a linha “Achados benignos” e põe Categoria 1 / Mamografia em até 2 anos na(s) mama(s) sem achados."}]},{"id":"obs","nome":"Observações","lado":false,"botoes":[{"id":"ob-mag","title":"Sugere-se magnificação","op":"mag","origem":"mascara_onelaudos"}],"nota":"A frase de US em mamas densas entra/sai sozinha conforme o Tipo de mama."}],"ach":{"nod":{"nome":"Nódulo","tpl":"Nódulo: Localização: {loc} Tamanho (em mm) {tam} Contorno: {contorno} Limite {limite}\nFez ultrassonografia? {fez_us}","f":{"loc":"QSL","tam":"10","contorno":"regular","limite":"parcialmente definido","fez_us":"Não","us":"Cisto"},"origem":"mascara_onelaudos"},"mc":{"nome":"Microcalcificações","tpl":"Microcalcificações: Localização {loc}  forma: {forma_mc} distribuição: {distrib_mc}","f":{"loc":"QSL","forma_mc":"arredondadas","distrib_mc":"agrupadas"},"origem":"mascara_onelaudos"},"af":{"nome":"Assimetria focal","tpl":"Assimetria focal: Localização: {loc}","f":{"loc":"QSL"},"origem":"mascara_onelaudos"},"ad":{"nome":"Assimetria difusa","tpl":"Assimetria difusa: Localização: {loc}","f":{"loc":"QSL"},"origem":"rascunho"},"den":{"nome":"Área densa","tpl":"Área densa: Localização: {loc}","f":{"loc":"QSL"},"origem":"rascunho"},"dis":{"nome":"Distorção focal","tpl":"Distorção focal: Localização: {loc}","f":{"loc":"QSL"},"origem":"rascunho"},"duc":{"nome":"Dilatação ductal isolada","tpl":"Dilatação ductal isolada na região retroareolar","f":{},"origem":"rascunho"}},"sel":{"contorno":["regular","lobulado","irregular","espiculado"],"limite":["definido","parcialmente definido","pouco definido"],"fez_us":["Não","Sim"],"us":["Hipoecoico sólido","Cisto","Cisto com vegetação","Misto (sólido com regiões císticas)","Hipoecoico (sugerindo conteúdo espesso)","Sem expressão"],"forma_mc":["arredondadas","puntiformes","irregulares","ramificadas"],"distrib_mc":["agrupadas","segmento mamário","trajeto ductal"]},"variants":[{"id":"sc0","title":"B2 densa","recipe":[],"origem":"mascara_onelaudos"},{"id":"sc1","title":"B2 adiposa","recipe":[["side","B"],["btn","ti-pa"]],"origem":"mascara_onelaudos"},{"id":"sc2","title":"Densa sem linfo","recipe":[["side","B"],["btn","li-nv"]],"origem":"mascara_onelaudos"},{"id":"sc3","title":"Adiposa sem linfo","recipe":[["side","D"],["btn","ti-a"],["side","B"],["btn","li-nv"]],"origem":"mascara_onelaudos"},{"id":"sc4","title":"Linfonodo","recipe":[["side","B"],["btn","be-lin"]],"origem":"mascara_onelaudos"},{"id":"sc5","title":"Cirurgia","recipe":[["side","B"],["btn","be-cir"]],"origem":"mascara_onelaudos"},{"id":"sc6","title":"Próteses","recipe":[["btn","ni-8"],["side","B"],["btn","be-cir"],["btn","be-imp"]],"origem":"mascara_onelaudos"},{"id":"sc7","title":"Nód DIR","recipe":[["side","D"],["btn","ac-nod"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc8","title":"Nód ESQ","recipe":[["side","E"],["btn","ac-nod"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc9","title":"Nód bilat","recipe":[["side","B"],["btn","ac-nod"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc10","title":"Micro DIR","recipe":[["side","D"],["btn","ac-mc"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc11","title":"Micro ESQ","recipe":[["side","E"],["btn","ac-mc"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc12","title":"Assimetria DIR","recipe":[["side","D"],["btn","ac-af"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc13","title":"Assimetria ESQ","recipe":[["side","E"],["btn","ac-af"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc14","title":"b4 siscan MD","recipe":[["side","D"],["btn","ac-nodi"],["side","B"],["btn","li-nv"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc15","title":"b4 siscan mEsq","recipe":[["side","E"],["btn","ac-nodi"],["side","B"],["btn","li-nv"],["apply"]],"origem":"mascara_onelaudos"},{"id":"sc16","title":"SÓ DIREITA","recipe":[["btn","ex-d"]],"origem":"mascara_onelaudos"},{"id":"sc17","title":"SÓ ESQUERDA","recipe":[["btn","ex-e"]],"origem":"mascara_onelaudos"}],"base":{"nimg":"4","tipo":"Predominantemente densa","pele":"Normal","linf":"Normais","ben":["Calcificações tipicamente benignas"],"cls":"2"},"dense":["Predominantemente densa","Densa"]}}</script>
+<script>
+(function(){
+'use strict';
+const DATA = JSON.parse(document.getElementById('mmg-data').textContent);
+const BR = DATA.birads, SC = DATA.siscan;
+const $ = id => document.getElementById(id);
+const ta = $('report');
+const LS = { get(k, d){ try { const v = localStorage.getItem('mmg.' + k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+             set(k, v){ try { localStorage.setItem('mmg.' + k, JSON.stringify(v)); } catch(e){} } };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const QUAD = {}; DATA.quads.forEach(q => QUAD[q.c] = q.ext);
+const NOME = {D: 'Mama Direita', E: 'Mama Esquerda'}, NOMEL = {D: 'Mama direita', E: 'Mama esquerda'};
+const MAMA = {D: 'mama direita', E: 'mama esquerda', B: 'ambas as mamas'};
+const OTHER = {D: 'E', E: 'D'};
+let uidc = 1; const uid = () => uidc++;
+
+/* ---------- botões indexados ---------- */
+const BTN = {birads: {}, siscan: {}};
+BR.groups.forEach(g => g.botoes.forEach(b => { b.group = g.id; BTN.birads[b.id] = b; }));
+BR.extras.forEach(b => { b.group = 'extras'; b.mode = 'extra'; BTN.birads[b.id] = b; });
+SC.groups.forEach(g => g.botoes.forEach(b => { b.group = g.id; BTN.siscan[b.id] = b; }));
+
+/* ---------- hierarquia de categorias ---------- */
+const HIER_BR = BR.hier, HIER_SC = ['5', '4', '0', '6', '3', '2', '1'];
+function maxCat(a, b, H){ if (a == null) return b; if (b == null) return a; return H.indexOf(a) <= H.indexOf(b) ? a : b; }
+
+/* ================= SISCAN ================= */
+function scSide(){ const b = SC.base; return {pele: b.pele, tipo: b.tipo, ach: [], linf: b.linf, ben: b.ben.slice()}; }
+function scBase(){ return {p: 'siscan', exame: 'BIL', nimg: SC.base.nimg, sd: {D: scSide(), E: scSide()}, cls: {D: SC.base.cls, E: SC.base.cls}, mag: false, variant: SC.variants[0].title}; }
+function scSides(st){ return st.exame === 'BIL' ? ['D', 'E'] : [st.exame]; }
+function blank(v){ return (v === undefined || v === null || String(v).trim() === '') ? '__' : String(v).trim(); }
+function scAchText(a){
+  const d = SC.ach[a.t]; let t = d.tpl; const f = a.f;
+  const fez = f.fez_us === 'Sim' ? 'Sim — ' + blank(f.us) : 'Não';
+  return t.replace('{fez_us}', fez).replace(/\{(\w+)\}/g, (m, k) => blank(f[k]));
+}
+function benJoin(arr){ return arr.map((x, i) => i === 0 ? x : (x === 'Distorção arquitetural por cirurgia' ? ',\n' : ', ') + x).join(''); }
+function scDense(st){ return scSides(st).some(s => SC.dense.includes(st.sd[s].tipo)); }
+function scRender(st){
+  const ss = scSides(st), out = [SC.head, '', st.exame === 'BIL' ? 'MAMOGRAFIA BILATERAL' : (st.exame === 'D' ? 'MAMOGRAFIA DIREITA' : 'MAMOGRAFIA ESQUERDA'), '', 'Número de imagens: ' + st.nimg, ''];
+  ss.forEach(s => {
+    const d = st.sd[s];
+    out.push(NOME[s] + ' :', 'Pele: ' + d.pele, 'Tipo de mama: ' + d.tipo);
+    d.ach.forEach(a => scAchText(a).split('\n').forEach(l => out.push(l)));
+    out.push('Linfonodos axilares: ' + d.linf);
+    if (d.ben.length) benJoin(d.ben).split('\n').forEach((l, i) => out.push(i === 0 ? 'Achados benignos: ' + l : l));
+    out.push('');
+  });
+  if (st.exame !== 'BIL'){ out.push(NOME[OTHER[st.exame]] + ' : não radiografada', ''); }
+  out.push('CLASSIFICAÇÃO RADIOLÓGICA');
+  ss.forEach(s => { const c = SC.cls[st.cls[s]].split('\n'); out.push(NOMEL[s] + ': ' + c[0], c[1], ''); });
+  const dense = scDense(st);
+  if (st.mag){ out.push(SC.mag); if (dense) out.push(SC.usLine); out.push(''); }
+  else if (dense){ out.push(SC.L.obs_us, ''); }
+  out.push(SC.foot);
+  return out.join('\n');
+}
+function scSugAch(a){
+  if (a.t === 'nod') return /irregular|espiculado/.test(a.f.contorno) ? '4' : '0';
+  if (a.t === 'mc') return /irregulares|ramificadas/.test(a.f.forma_mc) ? '4' : '3';
+  if (a.t === 'dis') return '4';
+  return '0';
+}
+function scSug(st, s){ const d = st.sd[s]; let best = null; d.ach.forEach(a => best = maxCat(best, scSugAch(a), HIER_SC)); return best || (d.ben.length ? '2' : '1'); }
+
+/* ================= BI-RADS ================= */
+function brBase(){ const b = BR.base; return {p: 'birads', exame: 'BIL', tec: b.tec, implantes: false, masc: false, dens: b.dens,
+  ind: {u: uid(), bid: b.ind, f: {}}, comp: {u: uid(), bid: b.comp, f: {}}, items: [], extras: [], cls: {D: b.cls, E: b.cls}, cf: {avaliacao: 'incidências complementares e/ou ultrassonografia'}, variant: BR.variants[0].title}; }
+function brSides(st){ return st.exame === 'BIL' ? ['D', 'E'] : [st.exame]; }
+function artQuad(ext){ return (/^(quadrante|prolongamento)/.test(ext) ? 'no ' : 'na ') + ext; }
+function quadOf(it){ const f = it.f; if (f.quad) return {c: f.quad, auto: false}; if (f.hora && (it.side === 'D' || it.side === 'E')){ const c = DATA.horaMap[it.side][String(parseInt(f.hora, 10))]; if (c) return {c, auto: true}; } return null; }
+function brTokens(st, it){
+  const s = it.side || 'B', f = it.f || {};
+  const T = {mama: MAMA[s], Mama: MAMA[s][0].toUpperCase() + MAMA[s].slice(1), na_mama: s === 'B' ? 'em ambas as mamas' : 'na ' + MAMA[s], da_mama: s === 'B' ? 'de ambas as mamas' : 'da ' + MAMA[s],
+    ax_lado: s === 'B' ? 'bilaterais' : (s === 'D' ? 'à direita' : 'à esquerda'), oposta: st.exame === 'D' ? 'esquerda' : (st.exame === 'E' ? 'direita' : '__')};
+  const q = quadOf(it);
+  T.quad_ext = q ? QUAD[q.c] : '__';
+  T.quad_sp = q ? ', ' + artQuad(QUAD[q.c]) : '';
+  T.tam = f.tam && String(f.tam).trim() ? String(f.tam).trim().replace(/\s*mm$/i, '') + ' mm' : '__ mm';
+  const p = [T.na_mama];
+  if (f.hora && String(f.hora).trim()){ const h = parseInt(f.hora, 10); p.push(h === 1 ? 'à 1 hora' : 'às ' + (isNaN(h) ? f.hora : h) + ' horas'); }
+  if (q) p.push(artQuad(QUAD[q.c]));
+  if (f.prof) p.push('no ' + f.prof);
+  if (f.dist && String(f.dist).trim()) p.push('a ' + String(f.dist).trim() + ' cm do mamilo');
+  T.loc = p.join(', ');
+  return T;
+}
+function brFill(st, it, text){ const T = brTokens(st, it), f = it.f || {}; return text.replace(/\{(\w+)\}/g, (m, k) => k in T ? T[k] : blank(f[k])); }
+function brItemText(st, it){ const b = BTN.birads[it.bid]; return brFill(st, it, (it.side === 'B' && b.textB) ? b.textB : b.text); }
+function brTecLine(st){
+  const bil = st.exame === 'BIL', onde = bil ? 'bilateral' : 'da ' + MAMA[st.exame];
+  const imp = st.implantes ? ', complementadas por incidências com deslocamento dos implantes (manobra de Eklund)' : '';
+  return st.tec === 'dbt' ? 'Técnica: tomossíntese mamária (DBT) ' + onde + ' com imagens sintetizadas (SM), nas incidências craniocaudal e mediolateral oblíqua' + imp + '.'
+                          : 'Técnica: mamografia digital ' + onde + ' nas incidências craniocaudal e mediolateral oblíqua' + imp + '.';
+}
+const lcf = s => /^BI-RADS/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1);
+const CAT = {}; BR.cats.forEach(c => CAT[c.cat] = c);
+function brRec(st, c){ if (st.masc && (c === '1' || c === '2')) return 'Seguimento clínico.'; return CAT[c].rec.replace('{avaliacao}', blank(st.cf.avaliacao)); }
+function brRender(st){
+  const out = [], bil = st.exame === 'BIL';
+  out.push('MAMOGRAFIA DIGITAL ' + (bil ? 'BILATERAL' : 'DA ' + MAMA[st.exame].toUpperCase()) + (st.tec === 'dbt' ? ' COM TOMOSSÍNTESE' : '') + (st.implantes ? ' COM IMPLANTES' : ''), '');
+  out.push(brFill(st, st.ind, BTN.birads[st.ind.bid].text), brFill(st, st.comp, BTN.birads[st.comp.bid].text), brTecLine(st));
+  st.items.filter(i => BTN.birads[i.bid].slot === 'tec').forEach(i => out.push(brItemText(st, i)));
+  out.push('');
+  if (!st.masc){ out.push((bil ? BR.dens.plural : BR.dens.singular)[st.dens], ''); }
+  out.push('Achados:');
+  const by = slot => st.items.filter(i => BTN.birads[i.bid].slot === slot);
+  const secs = st.items.filter(i => BTN.birads[i.bid].slot === 'sec');
+  const push = it => { out.push(brItemText(st, it)); secs.filter(x => x.parent === it.u).forEach(x => out.push(brItemText(st, x))); };
+  by('topo').forEach(push);
+  ['nod', 'calc', 'assim', 'pele', 'linf'].forEach(slot => {
+    const its = by(slot), rep = its.filter(i => BTN.birads[i.bid].mode === 'rep'), ins = its.filter(i => BTN.birads[i.bid].mode === 'ins');
+    if (rep.length){ rep.forEach(push); const alt = rep.map(i => BTN.birads[i.bid].alt).find(Boolean); if (alt) out.push(alt); }
+    else if (!(slot === 'assim' && st.masc)) out.push(slot === 'linf' && !bil ? BR.normais.linf1 : BR.normais[slot]);
+    ins.forEach(push);
+  });
+  out.push('');
+  const ss = brSides(st), cs = ss.map(s => st.cls[s]);
+  const extra = st.extras.map(e => brFill(st, e, BTN.birads[e.bid].text)).join(' ');
+  const xr = r => lcf(r) + (extra ? ' ' + extra : '');
+  if (ss.length === 2 && cs[0] !== cs[1] && ['1', '2'].includes(cs[0]) && ['1', '2'].includes(cs[1])) cs[0] = cs[1] = '2'; // 1 + 2 = exame benigno (uma linha)
+  if (ss.length === 1 || cs[0] === cs[1]){
+    out.push('Avaliação: ' + CAT[cs[0]].titulo + '.', '', 'Recomendação: ' + xr(brRec(st, cs[0])));
+  } else {
+    const g = maxCat(cs[0], cs[1], HIER_BR);
+    out.push('Avaliação:', 'Mama direita: ' + CAT[cs[0]].titulo + '.', 'Mama esquerda: ' + CAT[cs[1]].titulo + '.', 'Avaliação global: ' + CAT[g].curto + '.', '');
+    const r0 = brRec(st, cs[0]), r1 = brRec(st, cs[1]);
+    if (r0 === r1) out.push('Recomendação: ' + xr(r0));
+    else { out.push('Recomendação:', 'Mama direita: ' + lcf(r0), 'Mama esquerda: ' + lcf(r1)); if (extra) out.push(extra); }
+  }
+  return out.join('\n');
+}
+function brSugItem(it){
+  const b = BTN.birads[it.bid], f = it.f || {};
+  if (b.sug === 'nod'){ if (f.margem === 'espiculadas') return '4C'; if (f.forma === 'irregular' || f.margem === 'indistintas') return '4B'; if (f.densidade === 'contendo gordura') return '2'; return '0a'; }
+  if (b.sug === 'calc'){ let c = {'amorfas': '4B', 'grosseiras heterogêneas': '4B', 'finas pleomórficas': '4B', 'finas lineares ou finas lineares ramificadas': '4C'}[f.morfologia] || '4B';
+    if (/linear|segmentar/.test(f.distribuicao || '')) c = maxCat(c, '4C', HIER_BR); return c; }
+  return b.sug || null;
+}
+function brSug(st, s){
+  let best = null;
+  st.items.forEach(it => { if (it.side === s || it.side === 'B' || !it.side) best = maxCat(best, brSugItem(it), HIER_BR); });
+  const cb = BTN.birads[st.comp.bid]; if (cb.sug) best = maxCat(best, cb.sug, HIER_BR);
+  return best || '1';
+}
+
+/* ================= estado global ================= */
+const PROF = {birads: {base: brBase, render: brRender, sides: brSides, sug: brSug, cats: BR.cats.map(c => c.cat), data: BR},
+              siscan: {base: scBase, render: scRender, sides: scSides, sug: scSug, cats: ['0', '1', '2', '3', '4', '5', '6'], data: SC}};
+let prof = LS.get('prof', 'birads'); if (!PROF[prof]) prof = 'birads';
+const S = {birads: brBase(), siscan: scBase()};
+const VIEW = {birads: null, siscan: null}; // {text, lastR} por perfil
+let side = 'D', lastR = '', undo = [], fieldUndo = null;
+const st = () => S[prof];
+
+function targets(lado){
+  const ss = PROF[prof].sides(st());
+  if (!lado) return ['B'];
+  if (side === 'B') return ss.length === 2 ? ['B'] : ss;
+  if (!ss.includes(side)){ toast('A ' + MAMA[side] + ' não foi radiografada neste exame'); return []; }
+  return [side];
+}
+const expand = t => t.flatMap(x => x === 'B' ? PROF[prof].sides(st()) : [x]);
+
+/* ---------- ações (botões) ---------- */
+function act(id){
+  const b = BTN[prof][id]; if (!b) return false;
+  const s = st();
+  if (prof === 'siscan'){
+    const T = expand(targets(b.group !== 'exame' && b.group !== 'nimg' && b.group !== 'obs'));
+    switch (b.op){
+      case 'exame': s.exame = b.val; s.nimg = b.val === 'BIL' ? '4' : '2'; break;
+      case 'nimg': s.nimg = b.val; break;
+      case 'pele': case 'tipo': case 'linf': T.forEach(x => s.sd[x][b.op] = b.val); break;
+      case 'achado': T.forEach(x => s.sd[x].ach.push({u: uid(), t: b.val, f: Object.assign(clone(SC.ach[b.val].f), b.f || {})})); if (b.val === 'mc' && T.length) s.mag = true; break;
+      case 'ben': { const all = T.length && T.every(x => s.sd[x].ben.includes(b.val));
+        T.forEach(x => { const a = s.sd[x].ben; if (all) a.splice(a.indexOf(b.val), 1); else if (!a.includes(b.val)) a.push(b.val); }); break; }
+      case 'bi1': T.forEach(x => { s.sd[x].ben = []; if (!s.sd[x].ach.length) s.cls[x] = '1'; else toast(NOMEL[x] + ' tem achado: categoria mantida'); }); break;
+      case 'mag': s.mag = !s.mag; break;
+    }
+    return true;
+  }
+  // BI-RADS
+  switch (b.mode){
+    case 'set': s[b.slot] = {u: uid(), bid: b.id, f: clone(b.f || {})}; break;
+    case 'tec': s.tec = b.text; break;
+    case 'toggle': s[b.text] = !s[b.text]; break;
+    case 'dens': s.dens = b.text; break;
+    case 'exame': s.exame = b.text; s.items.forEach(i => { if (i.side && i.side !== 'B' && b.text !== 'BIL' && i.side !== b.text) i.side = b.text; }); break;
+    case 'extra': { const i = s.extras.findIndex(e => e.bid === b.id); if (i >= 0) s.extras.splice(i, 1); else s.extras.push({u: uid(), bid: b.id, f: clone(b.f || {})}); break; }
+    case 'sec': { const par = s.items.slice().reverse().find(i => ['nod', 'calc', 'assim'].includes(BTN.birads[i.bid].slot) && BTN.birads[i.bid].mode === 'rep');
+      if (!par){ toast('Insira antes um achado primário (nódulo, calcificação ou assimetria)'); return false; }
+      s.items.push({u: uid(), bid: b.id, side: par.side, parent: par.u, f: clone(b.f || {})}); break; }
+    default: { // rep / ins
+      let T = targets(b.lado); if (!T.length) return false;
+      if (T[0] === 'B' && b.split) T = PROF.birads.sides(s);
+      const multi = !!b.split; // achados com localização podem repetir; os demais alternam
+      T.forEach(x => {
+        const ex = s.items.findIndex(i => i.bid === b.id && i.side === x);
+        if (ex >= 0 && !multi){ s.items.splice(ex, 1); return; }
+        s.items.push({u: uid(), bid: b.id, side: x, f: clone(b.f || {})});
+      });
+    }
+  }
+  return true;
+}
+function setCls(sd, c){ expand(sd === 'B' ? ['B'] : [sd]).forEach(x => st().cls[x] = c); }
+function applySug(){ const s = st(); PROF[prof].sides(s).forEach(x => s.cls[x] = PROF[prof].sug(s, x)); }
+function removeItem(u){
+  const s = st();
+  if (prof === 'birads'){ s.items = s.items.filter(i => i.u !== u && i.parent !== u); s.extras = s.extras.filter(e => e.u !== u); }
+  else ['D', 'E'].forEach(x => s.sd[x].ach = s.sd[x].ach.filter(a => a.u !== u));
+}
+function findItem(u){
+  const s = st();
+  if (prof === 'birads'){ if (s.ind.u === u) return s.ind; if (s.comp.u === u) return s.comp; return s.items.concat(s.extras).find(i => i.u === u); }
+  for (const x of ['D', 'E']){ const a = s.sd[x].ach.find(a => a.u === u); if (a) return a; }
+  return null;
+}
+
+/* ---------- merge de edição manual (diff por linhas) ---------- */
+function lcsPairs(A, B){
+  const n = A.length, m = B.length, dp = Array.from({length: n + 1}, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) dp[i][j] = A[i] === B[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+  const P = []; let i = 0, j = 0;
+  while (i < n && j < m){ if (A[i] === B[j]){ P.push([i, j]); i++; j++; } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++; }
+  return P;
+}
+function hunks(A, B){
+  const P = lcsPairs(A, B).concat([[A.length, B.length]]), H = []; let pi = 0, pj = 0;
+  P.forEach(([i, j]) => { if (i > pi || j > pj) H.push({a0: pi, a1: i, b0: pj, b1: j}); pi = i + 1; pj = j + 1; });
+  return H;
+}
+function merge3(base, next, user){
+  if (user === base) return next;
+  const A = base.split('\n'), B = next.split('\n'), U = user.split('\n');
+  const pos = new Array(A.length).fill(-1); lcsPairs(A, U).forEach(([i, j]) => pos[i] = j);
+  const H = hunks(A, B).sort((x, y) => y.a0 - x.a0);
+  for (const h of H){
+    let u0;
+    if (h.a1 > h.a0){ u0 = pos[h.a0]; if (u0 < 0) return null; for (let i = h.a0; i < h.a1; i++) if (pos[i] !== u0 + (i - h.a0)) return null; }
+    else if (h.a0 > 0 && pos[h.a0 - 1] >= 0) u0 = pos[h.a0 - 1] + 1;
+    else if (h.a0 < A.length && pos[h.a0] >= 0) u0 = pos[h.a0];
+    else if (h.a0 === 0) u0 = 0; else return null;
+    U.splice(u0, h.a1 - h.a0, ...B.slice(h.b0, h.b1));
+  }
+  return U.join('\n');
+}
+
+/* ---------- render / undo ---------- */
+function snap(){ return {prof, S: clone(S), v: ta.value, lastR, side}; }
+function pushUndo(){ undo.push(snap()); if (undo.length > 200) undo.shift(); updUndo(); }
+function updUndo(){ $('undoBtn').disabled = !undo.length; }
+function doUndo(){
+  const x = undo.pop(); if (!x) return;
+  prof = x.prof; S.birads = x.S.birads; S.siscan = x.S.siscan; side = x.side; ta.value = x.v; lastR = x.lastR;
+  renderUI(); updStatus(); updUndo(); toast('Desfeito');
+}
+function refresh(full){
+  const next = PROF[prof].render(st());
+  if (full || ta.value === lastR) ta.value = next;
+  else { const m = merge3(lastR, next, ta.value); if (m === null){ ta.value = next; toast('Edição manual não pôde ser mantida neste ponto (Desfazer recupera)'); } else ta.value = m; }
+  lastR = next; renderUI(); updStatus();
+}
+function doAction(fn, full){ pushUndo(); const ok = fn(); if (ok === false){ undo.pop(); updUndo(); return; } refresh(full); }
+function updStatus(){
+  const s = st(), edited = ta.value !== lastR;
+  $('statePill').textContent = edited ? 'editado à mão' : (s.variant || 'montado');
+  $('statePill').className = 'pill' + (edited ? ' alt' : '');
+  $('editBanner').classList.toggle('on', edited);
+  $('examName').textContent = (prof === 'birads' ? 'BI-RADS® v2025' : 'SISCAN') + ' · ' + (s.variant || 'personalizado');
+}
+function loadVariant(i){
+  const v = PROF[prof].data.variants[i]; if (!v) return;
+  pushUndo();
+  const keep = side; S[prof] = PROF[prof].base();
+  runRecipe(v.recipe); side = keep;
+  S[prof].variant = v.title; refresh(true);
+}
+function runRecipe(r){
+  r.forEach(step => {
+    const [k, a, b, c] = step;
+    if (k === 'side') side = a;
+    else if (k === 'btn') act(a);
+    else if (k === 'apply') applySug();
+    else if (k === 'cls') setCls(a, b);
+    else if (k === 'field'){ const s = st(); const it = a === 'ind' ? s.ind : a === 'comp' ? s.comp : null; if (it) it.f[b] = c; }
+  });
+}
+function setProf(p){ if (!PROF[p] || p === prof) return; VIEW[prof] = {v: ta.value, lastR}; prof = p; LS.set('prof', p);
+  const w = VIEW[p]; if (w){ ta.value = w.v; lastR = w.lastR; refresh(); } else refresh(true); }
+
+/* ---------- UI ---------- */
+function chip(b, on, sug, extraCls){
+  const rasc = /rascunho/.test(b.origem || '') ? ' rasc' : '';
+  return '<button type="button" class="chip' + (on ? ' on' : '') + (sug ? ' sug' : '') + rasc + (extraCls ? ' ' + extraCls : '') + '" data-b="' + esc(b.id) + '" title="' + esc((b.text && b.mode !== 'tec' && b.mode !== 'dens' ? b.text : (b.val || b.text || '')) + (b.nota ? '\n' + b.nota : '') + '\nOrigem: ' + (b.origem || '')) + '">' + esc(b.title) + '</button>';
+}
+function isOn(b){
+  const s = st();
+  if (prof === 'siscan'){
+    const T = expand(side === 'B' || !['pele', 'tipo', 'linf', 'ben'].includes(b.op) ? ['B'] : [side]).filter(x => PROF.siscan.sides(s).includes(x));
+    if (b.op === 'exame') return s.exame === b.val; if (b.op === 'nimg') return s.nimg === b.val; if (b.op === 'mag') return s.mag;
+    if (['pele', 'tipo', 'linf'].includes(b.op)) return T.length > 0 && T.every(x => s.sd[x][b.op] === b.val);
+    if (b.op === 'ben') return T.length > 0 && T.every(x => s.sd[x].ben.includes(b.val));
+    return false;
+  }
+  if (b.mode === 'set') return s[b.slot].bid === b.id; if (b.mode === 'tec') return s.tec === b.text; if (b.mode === 'toggle') return !!s[b.text];
+  if (b.mode === 'dens') return s.dens === b.text; if (b.mode === 'exame') return s.exame === b.text; if (b.mode === 'extra') return s.extras.some(e => e.bid === b.id);
+  return s.items.some(i => i.bid === b.id);
+}
+const FL = {tam: 'Tamanho (mm)', hora: 'Hora (1–12)', quad: 'Quadrante', prof: 'Profundidade', dist: 'Dist. mamilo (cm)', loc: 'Localização', contorno: 'Contorno', limite: 'Limite',
+  fez_us: 'Fez US?', us: 'Resultado da US', forma_mc: 'Forma', distrib_mc: 'Distribuição', data: 'Data do exame anterior', queixa: 'Queixa', mudanca: 'Mudança', incidencias: 'Incidências',
+  forma: 'Forma', margem: 'Margem', densidade: 'Densidade', morfologia: 'Morfologia', distribuicao: 'Distribuição', distrib_ben: 'Distribuição', incid: 'Incidência',
+  alteracao_lf: 'Alteração', focal_difuso: 'Extensão', tipo_implante: 'Tipo', posicao_implante: 'Posição', padrao_gineco: 'Padrão', lado_cir: 'Lado', tipo_gord: 'Tipo', contexto_duct: 'Contexto', conduta_extra: 'Conduta', avaliacao: 'Avaliação adicional'};
+const NUM = ['tam', 'hora', 'dist'];
+function fieldHtml(it, k, sel){
+  const v = it.f[k] == null ? '' : it.f[k], L = FL[k] || k, a = 'data-u="' + it.u + '" data-k="' + k + '"';
+  let opts = null;
+  if (k === 'quad' || k === 'loc') opts = (k === 'quad' ? [''] : []).concat(DATA.quads.map(q => q.c));
+  else if (sel[k]) opts = (prof === 'birads' && k === 'prof' ? [''] : []).concat(sel[k]);
+  let h = '<div class="fld"><label>' + esc(L) + '</label>';
+  if (opts) h += '<select ' + a + '>' + opts.map(o => '<option value="' + esc(o) + '"' + (o === v ? ' selected' : '') + '>' + esc(o === '' ? '—' : (k === 'quad' || k === 'loc') ? o + ' · ' + QUAD[o] : o) + '</option>').join('') + '</select>';
+  else h += '<input ' + a + ' class="' + (NUM.includes(k) ? 'num' : 'txt') + '" value="' + esc(v) + '"' + (NUM.includes(k) ? ' inputmode="decimal"' : '') + ' autocomplete="off">';
+  if (k === 'quad' && prof === 'birads'){ const q = quadOf(it); if (q && q.auto) h += '<span class="auto">auto pela hora: ' + q.c + '</span>'; }
+  return h + '</div>';
+}
+function itemCard(it, title, sideLbl, fields, sel){
+  return '<div class="item" data-item="' + it.u + '"><div class="ih">' + esc(title) + (sideLbl ? '<span class="sd">' + sideLbl + '</span>' : '') +
+    '<button type="button" class="x" data-del="' + it.u + '" title="Remover este achado (volta a frase normal)">✕</button></div>' +
+    (fields.length ? '<div class="fl">' + fields.map(k => fieldHtml(it, k, sel)).join('') + '</div>' : '') + '</div>';
+}
+function renderItems(){
+  const s = st(), cards = [];
+  if (prof === 'birads'){
+    [s.ind, s.comp].forEach(it => { const b = BTN.birads[it.bid]; if ((b.fields || []).length) cards.push(itemCard(it, b.title, '', b.fields, BR.sel).replace(/<button type="button" class="x"[^>]*>✕<\/button>/, '')); });
+    s.items.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, (b.mode === 'sec' ? '↳ ' : '') + b.title, it.side ? {D: 'D', E: 'E', B: 'Bil'}[it.side] : '', b.fields || [], BR.sel)); });
+    s.extras.forEach(it => { const b = BTN.birads[it.bid]; cards.push(itemCard(it, b.title, '', b.fields || [], BR.sel)); });
+  } else {
+    PROF.siscan.sides(s).forEach(x => s.sd[x].ach.forEach(a => { const keys = Object.keys(SC.ach[a.t].f).filter(k => k !== 'us' || a.f.fez_us === 'Sim'); cards.push(itemCard(a, SC.ach[a.t].nome, x, keys, SC.sel)); }));
+  }
+  $('itemsSec').innerHTML = cards.length ? '<div class="card sec find"><div class="sec-h"><span class="tt">Achados inseridos</span><span class="src">campos atualizam o laudo ao vivo · ✕ remove</span></div><div class="sec-b"><div class="items">' + cards.join('') + '</div></div></div>' : '';
+}
+function renderVariants(){
+  const vs = PROF[prof].data.variants, s = st();
+  $('varHead').textContent = (prof === 'birads' ? 'BI-RADS v2025' : 'SISCAN (máscaras)') + ' · laudos';
+  $('varList').innerHTML = vs.map((v, i) => '<button type="button" class="exam-btn' + (s.variant === v.title ? ' active' : '') + '" data-var="' + i + '" title="' + esc('Alt+' + (i + 1 <= 9 ? i + 1 : '')) + '"><span class="nm">' + esc(v.title) + '</span>' + (i === 0 ? '<span class="lr">normal</span>' : '') + '</button>').join('');
+}
+function renderSections(){
+  const s = st(), groups = PROF[prof].data.groups, html = [];
+  groups.forEach(g => {
+    const lado = g.lado || g.botoes.some(b => b.lado);
+    html.push('<div class="card sec ' + (['exame', 'nimg', 'ind', 'comp', 'tec', 'dens'].includes(g.id) ? 'base' : 'find') + '" data-g="' + g.id + '"><div class="sec-h"><span class="tt">' + esc(g.nome) + '</span>' +
+      (lado ? '<span class="pill info">lado: ' + {D: 'D', E: 'E', B: 'Bil'}[side] + '</span>' : '') + (g.nota ? '<span class="src" title="' + esc(g.nota) + '">ⓘ</span>' : '') +
+      '</div><div class="sec-b"><div class="chips">' + g.botoes.map(b => chip(b, isOn(b))).join('') + '</div></div></div>');
+  });
+  $('sections').innerHTML = html.join('');
+}
+function renderConcl(){
+  const s = st(), P = PROF[prof], ss = P.sides(s), rows = [];
+  ss.forEach(x => {
+    const sg = P.sug(s, x);
+    rows.push('<div class="catrow"><span class="lbl">' + NOMEL[x] + '</span><div class="chips">' + P.cats.map(c =>
+      '<button type="button" class="chip cat' + (s.cls[x] === c ? ' on' : '') + (sg === c ? ' sug' : '') + '" data-cls="' + x + ':' + c + '" title="' + esc(prof === 'birads' ? CAT[c].titulo + '\nRecomendação: ' + brRec(s, c) : SC.cls[c].replace('\n', '\n') + (SC.clsOrig[c] === 'rascunho' ? '\n(rascunho)' : '')) + '">' + (prof === 'birads' ? c.replace('0a', '0 img').replace('0b', '0 prév') : c) + '</button>').join('') + '</div></div>');
+  });
+  const sugs = ss.map(x => P.sug(s, x)), differs = ss.some((x, i) => s.cls[x] !== sugs[i]);
+  let h = '<div class="card sec base" id="conclCard"><div class="sec-h"><span class="tt">Conclusão por mama — ' + (prof === 'birads' ? 'BI-RADS® v2025' : 'Classificação radiológica SISCAN') + '</span><span class="src">★ = sugerida pelos achados</span></div><div class="sec-b">' + rows.join('') +
+    '<div class="sugbox"><span>Sugestão: ' + ss.map((x, i) => '<b data-sug="' + x + '">' + x + ': ' + sugs[i] + '</b>').join(' · ') + '</span><button type="button" class="btn ' + (differs ? '' : 'ghost') + '" id="applySug" title="Alt+S"' + (differs ? '' : ' disabled') + '>Aplicar sugestão</button></div>';
+  if (prof === 'birads'){
+    h += '<div class="row" style="margin-top:9px"><span class="lbl">Complementos</span><div class="chips">' + BR.extras.map(b => chip(b, isOn(b))).join('') + '</div></div>';
+    if (ss.some(x => s.cls[x] === '0a')) h += '<div class="row"><div class="fld"><label>Avaliação adicional (BI-RADS 0)</label><input class="txt" data-cf="avaliacao" value="' + esc(s.cf.avaliacao) + '" style="width:340px"></div></div>';
+  }
+  $('conclSec').innerHTML = h + '</div></div>';
+}
+function renderUI(){
+  [...$('profSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === prof));
+  [...$('sideSeg').children].forEach(b => b.classList.toggle('on', b.dataset.v === side));
+  const active = document.activeElement, ak = active && active.dataset ? [active.dataset.u, active.dataset.k, active.dataset.cf] : null, selS = active && active.selectionStart;
+  renderVariants(); renderItems(); renderSections(); renderConcl();
+  if (ak && (ak[1] || ak[2])){ const sel = ak[2] ? '[data-cf="' + ak[2] + '"]' : '[data-u="' + ak[0] + '"][data-k="' + ak[1] + '"]'; const n = document.querySelector(sel); if (n){ n.focus(); try { if (n.setSelectionRange && selS != null) n.setSelectionRange(selS, selS); } catch(e){} } }
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-b],[data-cls],[data-var],[data-del],#applySug'); if (!t) return;
+  if (t.dataset.b) doAction(() => act(t.dataset.b));
+  else if (t.dataset.cls){ const [x, c] = t.dataset.cls.split(':'); doAction(() => { st().cls[x] = c; }); }
+  else if (t.dataset.var) loadVariant(+t.dataset.var);
+  else if (t.dataset.del) doAction(() => removeItem(+t.dataset.del));
+  else if (t.id === 'applySug') doAction(applySug);
+});
+function onField(e){
+  const n = e.target;
+  if (n.dataset.cf){ if (fieldUndo !== n){ pushUndo(); fieldUndo = n; } st().cf[n.dataset.cf] = n.value; refresh(); return; }
+  if (!n.dataset.u) return;
+  const it = findItem(+n.dataset.u); if (!it) return;
+  if (fieldUndo !== n.dataset.u + n.dataset.k){ pushUndo(); fieldUndo = n.dataset.u + n.dataset.k; }
+  it.f[n.dataset.k] = n.value; refresh();
+}
+document.addEventListener('input', e => { if (e.target.closest('#itemsSec,#conclSec')) onField(e); });
+document.addEventListener('change', e => { if (e.target.tagName === 'SELECT' && e.target.closest('#itemsSec,#conclSec')) onField(e); });
+document.addEventListener('focusout', e => { if (e.target.closest && e.target.closest('#itemsSec,#conclSec')) fieldUndo = null; });
+ta.addEventListener('input', () => { if (fieldUndo !== 'ta'){ pushUndo(); fieldUndo = 'ta'; } updStatus(); });
+ta.addEventListener('blur', () => { if (fieldUndo === 'ta') fieldUndo = null; });
+[...$('profSeg').children].forEach(b => b.onclick = () => { pushUndo(); setProf(b.dataset.v); });
+[...$('sideSeg').children].forEach(b => b.onclick = () => { side = b.dataset.v; renderUI(); });
+
+/* ---------- copiar ---------- */
+function cleanText(t){
+  if (!$('optClean').checked) return t;
+  return t.replace(/\r/g, '').split('\n').map(l => l.replace(/[ \t]+$/, '').replace(/^[ \t]+/, '').replace(/[ \t]{2,}/g, ' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+function fallbackCopy(t){ const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = '0'; document.body.appendChild(x); x.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e){} x.remove(); return ok; }
+let lastCopied = null;
+function copy(){
+  const t = cleanText(ta.value); lastCopied = t;
+  if (!t){ toast('Nada para copiar'); return; }
+  const warn = /__/.test(t) ? ' — atenção: há campos vazios (__)' : '';
+  const done = () => { const b = $('copyBtn'); b.classList.add('done'); b.firstChild.textContent = '✓ Copiado '; setTimeout(() => { b.classList.remove('done'); b.firstChild.textContent = 'Copiar laudo '; }, 1400); toast('Laudo copiado (texto limpo)' + warn); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { fallbackCopy(t) ? done() : toast('Não foi possível copiar — selecione e use Ctrl+C'); });
+  else { fallbackCopy(t) ? done() : toast('Não foi possível copiar — selecione e use Ctrl+C'); }
+}
+$('copyBtn').onclick = copy; $('copyTopBtn').onclick = copy; $('copyFab').onclick = copy;
+$('undoBtn').onclick = doUndo;
+function reset(){ pushUndo(); S[prof] = PROF[prof].base(); refresh(true); toast('Laudo normal recarregado'); }
+$('resetBtn').onclick = reset;
+$('clearBtn').onclick = () => { pushUndo(); ta.value = ''; updStatus(); ta.focus(); toast('Editor limpo (Desfazer disponível)'); };
+$('optClean').checked = LS.get('clean', true); $('optClean').onchange = () => LS.set('clean', $('optClean').checked);
+
+/* ---------- tema / fonte / ajuda ---------- */
+function toast(m){ const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); }
+function applyTheme(){ const t = LS.get('theme', ''); if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }
+$('themeBtn').onclick = () => { const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); LS.set('theme', dark ? 'light' : 'dark'); applyTheme(); };
+const FS = [14, 15, 16, 17, 18];
+function applyFont(){ document.documentElement.style.setProperty('--fs', LS.get('fs', 15) + 'px'); }
+$('fontBtn').onclick = () => { const i = FS.indexOf(LS.get('fs', 15)); LS.set('fs', FS[(i + 1) % FS.length]); applyFont(); };
+$('helpBtn').onclick = () => $('helpModal').classList.add('on');
+$('helpClose').onclick = () => $('helpModal').classList.remove('on');
+$('helpModal').onclick = e => { if (e.target.id === 'helpModal') $('helpModal').classList.remove('on'); };
+$('sideToggle').onclick = () => $('sidebar').classList.toggle('collapsed');
+$('aboutData').textContent = 'Perfis: BI-RADS® v2025 (' + BR.variants.length + ' laudos, ' + Object.keys(BTN.birads).length + ' botões) e SISCAN (' + SC.variants.length + ' máscaras OneLaudos, ' + Object.keys(BTN.siscan).length + ' botões). Gerado em ' + DATA.generated + '. Arquivo único, offline, sem dados de paciente.';
+document.addEventListener('keydown', e => {
+  const k = e.key, code = e.code;
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && k.toLowerCase() === 'c'){ e.preventDefault(); copy(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'Enter'){ e.preventDefault(); copy(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && k.toLowerCase() === 'l'){ e.preventDefault(); $('clearBtn').click(); return; }
+  if (e.altKey && !e.ctrlKey){
+    if (code === 'KeyZ'){ e.preventDefault(); doUndo(); return; }
+    if (code === 'KeyR'){ e.preventDefault(); reset(); return; }
+    if (code === 'KeyD' || code === 'KeyE' || code === 'KeyB'){ e.preventDefault(); side = code.slice(3); renderUI(); return; }
+    if (code === 'KeyP'){ e.preventDefault(); pushUndo(); setProf(prof === 'birads' ? 'siscan' : 'birads'); return; }
+    if (code === 'KeyS'){ e.preventDefault(); doAction(applySug); return; }
+    if (/^Digit[1-9]$/.test(code)){ e.preventDefault(); loadVariant(+code.slice(5) - 1); return; }
+  }
+  if (k === 'Escape') $('helpModal').classList.remove('on');
+  if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && k === '?') $('helpModal').classList.add('on');
+});
+
+/* ---------- init ---------- */
+window.__MMG__ = {S, DATA, BTN, get prof(){ return prof; }, get side(){ return side; }, render: () => PROF[prof].render(st()), sug: x => PROF[prof].sug(st(), x),
+  cleanText, merge3, get lastCopied(){ return lastCopied; }, undoDepth: () => undo.length};
+applyTheme(); applyFont(); updUndo();
+refresh(true);
+})();
+</script>
+</body>
+</html>

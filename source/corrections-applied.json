@@ -1,0 +1,65 @@
+[
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "Nód DIR",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ },
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "Nód ESQ",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ },
+ {
+  "campo": "texto",
+  "antes": "provalvemente",
+  "depois": "provavelmente",
+  "onde": "Micro DIR",
+  "motivo": "erro de digitação (vem do formulário oficial MS nº 333); aprovado por Alexandre"
+ },
+ {
+  "campo": "texto",
+  "antes": "provalvemente",
+  "depois": "provavelmente",
+  "onde": "Micro ESQ",
+  "motivo": "erro de digitação (vem do formulário oficial MS nº 333); aprovado por Alexandre"
+ },
+ {
+  "campo": "texto",
+  "antes": "Categoria 2 BI-RADS",
+  "depois": "Categoria BI-RADS 2",
+  "onde": "Micro ESQ",
+  "motivo": "ordem trocada; aprovado por Alexandre"
+ },
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "Assimetria DIR",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ },
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "Assimetria ESQ",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ },
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "SÓ DIREITA",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ },
+ {
+  "campo": "obs",
+  "antes": "(sem Obs)",
+  "depois": "Obs:  A ultrassonografia deve ser considerada como adjunta a mamografia em mulheres com mamas densas.",
+  "onde": "SÓ ESQUERDA",
+  "motivo": "regra aprovada: Obs de US entra automaticamente quando alguma mama é densa"
+ }
+]
