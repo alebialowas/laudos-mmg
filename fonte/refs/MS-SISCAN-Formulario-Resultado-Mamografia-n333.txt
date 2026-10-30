@@ -1,0 +1,132 @@
+MINISTÉRIO DA SAÚDE 		 				                                                                                                                   RESULTADO DA MAMOGRAFIA
+                                                                                                                            Programa Nacional de Controle do Câncer de Mama
+Nome Completo do(a) Paciente*
+
+
+                                                                                                Sexo        Masculino          Feminino
+
+                                   IDENTIFICAÇÃO DA UNIDADE RADIOLÓGICA
+CNES do Serviço de Radiologia* 					                 		
+
+
+Nome do Serviço de Radiologia*							                                                                                                      Realizado em*
+
+
+Número do Exame*		
+                                                                                    (Idem ao número do formulário de requisição)
+
+                                                                        DADOS DA ANAMNESE (UNIDADE RADIOLÓGICA)
+
+  7- História menstrual*                                                                                             8- Usa hormônio / remédio para tratar menopausa ?
+  Última menstruação				                                                       Não lembra                                   Sim          Não         Não sabe
+  Idade da menopausa     anos Não lembra
+                                                                                                                     9 - Você está grávida?
+        Nunca menstruou                                                                                                     Sim           Não             Não sabe
+
+                                                                          DESCRIÇÃO DOS ACHADOS RADIOLÓGICOS
+    Número de filmes*
+
+           Mama direita não radiografada
+
+   Pele*                Normal                       Espessada                Retraída
+
+   Tipo de mama:*                         Densa              Adiposa                Predominantemente densa                       Predominantemente adiposa
+                                          Parênquima deslocado anteriormente pelo implante                                        Mama reconstruída
+           Nódulo     Localização                                        Tamanho (em mm)                    Contorno                                       Limite
+   Fez ultrassonografia?               Sim             Não
+
+           Hipoecoico sólido           Cisto           Cisto com vegetação      Misto (sólido com regiões císticas )        Hipoecoico (sugerindo conteúdo espesso)             Sem expressão
+
+           Nódulo     Localização                                        Tamanho (em mm)                    Contorno                                       Limite
+   Fez ultrassonografia?               Sim             Não
+
+           Hipoecoico sólido           Cisto           Cisto com vegetação      Misto (sólido com regiões císticas )         Hipoecoico (sugerindo conteúdo espesso)            Sem expressão
+
+           Nódulo     Localização                                        Tamanho (em mm)                    Contorno                                       Limite
+   Fez ultrassonografia?               Sim             Não
+
+           Hipoecoico sólido           Cisto           Cisto com vegetação      Misto (sólido com regiões císticas )        Hipoecoico (sugerindo conteúdo espesso)             Sem expressão
+
+           Microcalcificações       Localização                                   Forma                                    Distribuição
+           Microcalcificações       Localização                                   Forma                                    Distribuição
+           Microcalcificações       Localização                                   Forma                                    Distribuição
+           Assimetria focal         Localização                                                          Distorção focal                   Localização
+           Assimetria focal         Localização                                                          Distorção focal                   Localização
+
+           Assimetria difusa        Localização                                                          Área densa                        Localização
+         Assimetria difusa          Localização                                                          Área densa                        Localização
+   Linfonodos axilares*
+         Normais                 Não Visibilizados               Aumentados        Densos              Confluentes                        Dilatação ductal isolada na região retroareolar
+   Achados benignos
+           Nódulo com densidade de gordura (sugere lipoma)                        Calcificações vasculares                                               Distorção arquitetural por cirurgia
+           Nódulo calcificado (sugere fibroadenoma)                               Calcificações tipicamente benignas                                     Implante sem sinais de ruptura
+           Nódulo com densidade heterogênea (sugere fibroadenolipoma)             Ginecomastia                                                           Implante com sinais de ruptura
+           Cisto oleoso (esteatonecrose)                                          Linfonodos intramamários                                               Ectasia ductal
+           Outros_______________________________
+
+
+                                                                                                                                                                                            nº 333
+            Mama esquerda não radiografada
+    Pele*             Normal                         Espessada                Retraída
+
+    Tipo de mama:*                         Densa               Adiposa               Predominantemente densa                      Predominantemente adiposa
+                                           Parênquina deslocado anteriormente pelo implante                                       Mama reconstruída
+            Nódulo     Localização                                       Tamanho (em mm)                     Contorno                                      Limite
+    Fez ultrassonografia?               Sim            Não
+            Hipoecoico sólido           Cisto          Cisto com vegetação      Misto (sólido com regiões císticas )        Hipoecoico (sugerindo conteúdo espesso)             Sem expressão
+
+            Nódulo     Localização                                       Tamanho (em mm)                     Contorno                                      Limite
+    Fez ultrassonografia?               Sim            Não
+            Hipoecoico sólido           Cisto          Cisto com vegetação      Misto (sólido com regiões císticas )        Hipoecoico (sugerindo conteúdo espesso)             Sem expressão
+
+            Nódulo     Localização                                       Tamanho (em mm)                     Contorno                                      Limite
+    Fez ultrassonografia?               Sim            Não
+            Hipoecoico sólido           Cisto          Cisto com vegetação      Misto (sólido com regiões císticas )        Hipoecoico (sugerindo conteúdo espesso)             Sem expressão
+            Microcalcificações       Localização                                  Forma                                    Distribuição
+            Microcalcificações       Localização                                  Forma                                    Distribuição
+            Microcalcificações       Localização                                  Forma                                    Distribuição
+            Assimetria focal         Localização                                                         Distorção focal                   Localização
+            Assimetria focal         Localização                                                         Distorção focal                   Localização
+            Assimetria difusa        Localização                                                         Área densa                        Localização
+          Assimetria difusa          Localização                                                         Área densa                        Localização
+     Linfonodos axilares*
+          Normais                Não Visibilizados               Aumentados        Densos             Confluentes                         Dilatação ductal isolada na região retroareolar
+    Achados benignos
+            Nódulo com densidade de gordura (sugere lipoma)                       Calcificações vasculares                                               Distorção arquitetural por cirurgia
+            Nódulo calcificado (sugere fibroadenoma)                              Calcificações tipicamente benignas                                     Implante sem sinais de ruptura
+            Nódulo com densidade heterogênea (sugere fibroadenolipoma)            Ginecomastia                                                           Implante com sinais de ruptura
+            Cisto oleoso (esteatonecrose)                                         Linfonodos intramamários                                               Ectasia ductal
+            Outros_______________________________
+
+                                        CLASSIFICAÇÃO RADIOLÓGICA*                                                                             RECOMENDAÇÕES*
+  Mama direita                                                                           Mama esquerda       Mama direita                                                       Mama esquerda
+                          Categoria 0 - Avaliação adicional com ultrassonografia                                                Complementação com ultrassonografia
+                                Categoria 1 - Sem achados mamográficos                                                                Mamografia a cada 2 anos
+                              Categoria 2 - Achados mamográficos benignos                                                               Mamografia em 1 ano
+                      Categoria 3 - Achados mamográficos provalvemente benignos                                                   Controle radiológico em 6 meses
+                              Categoria 4 - Achados mamográficos suspeitos                                                          Controle radiológico em 1 ano
+                        Categoria 5 - Achados mamográficos altamente suspeitos                                                     Citopatológico / Histopatológico
+              Categoria 6 - Achados mamográficos já biopsiados com diagnóstico de câncer                                                Terapêutica específica
+
+  Observações gerais
+
+
+   Data do resultado*
+   Responsável pelo laudo*                                                                          CRM*
+
+                                                                              Orientações de preenchimento
+ Opções disponíveis para preenchimento dos campos do Achado Radiológico.
+ IMPORTANTE: Não utilizar outras opções ou abreviações que não estejam descritas a seguir.
+ Localização: para descrição dos achados de localização para os campos de Nódulo, Microcalcificações, Assimertria focal, Assimetria difusa, Distorção focal e Área densa
+ QSL - Quadrante superior lateral         QIM - Quadrante inferior medial                        UQmed - União dos quadrantes mediais            RC - Região central
+ QIL - Quadrante inferior lateral         UQlat - União dos quadrantes laterais                  UQinf - União dos quadrantes inferiores               (união de todos os quadrantes)
+ QSM - Quadrante superior medial          UQsup - União dos quadrantes superiores                RRA - Região retroareolar                       PA - Prolongamento axilar
+Nódulos:
+Tamanho sempre em milímetros                                                                              Atenção: Para nódulos de contorno regular ou lobulado, registrar
+Contorno: Regular / Lobulado / Irregular / Espiculado                                                     a realização ou não de ultrassonografia e o resultado
+Limites: Definidos / Parcialmente definidos / Pouco definidos
+Microcalcificações
+Forma: arredondadas / Puntiformes / Irregulares / Ramificadas                                             Atenção: Descrever a localização, tamanho, contorno e limite para
+Distribuição: Agrupadas / Segmento mamário / Trajeto ductal                                               cada nódulo observado. A mesma regra deve ser observada para as
+                                                                                                          microcalcificações (localização, forma e distribuição)
+
