@@ -64,7 +64,6 @@ SC_GROUPS = [
         sb('be-lip', 'Nód. gordura (lipoma)', 'ben', 'Nódulo com densidade de gordura (sugere lipoma)', PR),
         sb('be-fad', 'Nód. calcificado (fibroadenoma)', 'ben', 'Nódulo calcificado (sugere fibroadenoma)', PR),
         sb('be-fal', 'Nód. heterogêneo (fibroadenolipoma)', 'ben', 'Nódulo com densidade heterogênea (sugere fibroadenolipoma)', PR),
-        sb('be-cis', 'Cisto oleoso', 'ben', 'Cisto oleoso (esteatonecrose)', PR),
         sb('be-gin', 'Ginecomastia', 'ben', 'Ginecomastia', PR), sb('be-ect', 'Ectasia ductal', 'ben', 'Ectasia ductal', PR),
         sb('bi1', 'BI-RADS 1 (sem achados benignos)', 'bi1', None, PR, nota='Remove a linha “Achados benignos” e põe Categoria 1 / Mamografia em até 2 anos na(s) mama(s) sem achados.')]},
     {'id': 'obs', 'nome': 'Observações', 'lado': False, 'botoes': [
@@ -141,7 +140,7 @@ BR_SEL = {
     'focal_difuso': ['focal', 'difuso'], 'tipo_implante': ['de silicone', 'salinos'], 'posicao_implante': ['retroglandulares', 'retropeitorais'],
     'alteracao_lf': ['perda do hilo adiposo', 'espessamento cortical', 'aumento de densidade', 'contornos irregulares'],
     'padrao_gineco': ['nodular', 'dendrítico', 'difuso'], 'lado_cir': ['direita', 'esquerda'],
-    'tipo_gord': ['lipoma', 'fibroadenolipoma (hamartoma)', 'cisto oleoso'],
+    'tipo_gord': ['lipoma', 'fibroadenolipoma (hamartoma)'],
 }
 BR_GROUPS = [
     {'id': 'exame', 'nome': 'Exame', 'lado': False, 'botoes': [
@@ -214,7 +213,6 @@ BR_GROUPS = [
         bb('es-injet', 'Silicone livre/injetável', 'topo', 'ins', 'Densidades difusas {na_mama}, compatíveis com material injetado (silicone livre/biopolímero), que reduzem a sensibilidade do exame.', sug='2'),
         bb('es-mastec', 'Status pós-mastectomia', 'topo', 'ins', 'Status pós-mastectomia {oposta}.', RS, lado=False, sug='2'),
         bb('es-clipe', 'Clipe metálico', 'nod', 'ins', 'Clipe metálico no sítio de biópsia prévia, {loc}.', fields=['hora', 'quad'], sug='2'),
-        bb('es-cisto-ole', 'Cisto oleoso / necrose gordurosa', 'nod', 'ins', 'Cisto oleoso compatível com necrose gordurosa, {loc}.', fields=['hora', 'quad'], sug='2'),
         bb('es-gineco', 'Ginecomastia', 'topo', 'ins', 'Tecido fibroglandular retroareolar {padrao_gineco} {na_mama}, compatível com ginecomastia.', fields=['padrao_gineco'], f={'padrao_gineco': 'nodular'}, sug='2'),
         bb('es-masc', 'Exame masculino', 'masc', 'toggle', 'masc', RS, lado=False)]},
 ]

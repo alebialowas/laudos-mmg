@@ -448,6 +448,23 @@ EXP.variants.forEach(([name, recipe]) => {
   t('BI-RADS: sem erros de JS (contorno)', A.errs.length === 0, A.errs.join('; '));
 }
 
+/* ---------- 12f. Sem cisto oleoso (dois perfis) ---------- */
+{
+  const S = boot(); S.prof('siscan'); const q = x => S.d.querySelector(x), qa = x => [...S.d.querySelectorAll(x)];
+  const SCD = S.w.__MMG__.DATA.siscan, ids = SCD.groups.flatMap(g => g.botoes.map(b => b.id)), titles = SCD.groups.flatMap(g => g.botoes.map(b => b.title)), vals = SCD.groups.flatMap(g => g.botoes.map(b => String(b.val || '')));
+  t('SISCAN: "Cisto oleoso" removido (be-cis, título, frase, UI)', !ids.includes('be-cis') && !titles.some(x => /cisto oleoso|esteatonecrose/i.test(x)) && !vals.some(x => /cisto oleoso|esteatonecrose/i.test(x)) && !qa('[data-b="be-cis"]').length && !/cisto oleoso|esteatonecrose/i.test(q('#sections').textContent));
+  t('SISCAN: demais achados benignos continuam (lipoma, fibroadenoma, fibroadenolipoma, ginecomastia, ectasia)', ['be-lip', 'be-fad', 'be-fal', 'be-gin', 'be-ect'].every(id => ['D', 'E'].every(x => !!q('[data-mama="' + x + '"] [data-b="' + id + '"]'))));
+  const A = boot(), Q = x => A.d.querySelector(x), BRD = A.w.__MMG__.DATA.birads, bids = BRD.groups.flatMap(g => g.botoes.map(b => b.id)), btitles = BRD.groups.flatMap(g => g.botoes.map(b => b.title)), btexts = BRD.groups.flatMap(g => g.botoes.map(b => b.text || ''));
+  t('BI-RADS: "Cisto oleoso / necrose gordurosa" removido (es-cisto-ole)', !bids.includes('es-cisto-ole') && !btitles.some(x => /cisto oleoso|necrose gordurosa/i.test(x)) && !btexts.some(x => /cisto oleoso|necrose gordurosa/i.test(x)) && !Q('[data-b="es-cisto-ole"]'));
+  t('BI-RADS: tipo_gord não contém "cisto oleoso" (mantém lipoma e fibroadenolipoma)', Array.isArray(BRD.sel.tipo_gord) && !BRD.sel.tipo_gord.some(x => /cisto oleoso/i.test(x)) && BRD.sel.tipo_gord.includes('lipoma') && BRD.sel.tipo_gord.includes('fibroadenolipoma (hamartoma)'));
+  A.side('D'); const ugId = A.newCard(() => A.btn('nod-gord'));
+  const ug = A.d.querySelector('[data-item="' + ugId + '"] select[data-k="tipo_gord"]');
+  const opts = ug ? [...ug.options].map(o => o.value) : [];
+  t('BI-RADS: seletor de "Contendo gordura" só lipoma e fibroadenolipoma (sem cisto oleoso)', !!ug && opts.join('|') === 'lipoma|fibroadenolipoma (hamartoma)' && !opts.some(x => /cisto oleoso/i.test(x)));
+  t('BI-RADS: "Contendo gordura" (nod-gord), clipe e ginecomastia continuam', bids.includes('nod-gord') && bids.includes('es-clipe') && bids.includes('es-gineco'));
+  t('nenhuma máscara OneLaudos cita cisto oleoso', !Object.values(EXP.literal).some(x => /cisto oleoso|esteatonecrose|necrose gordurosa/i.test(x)));
+}
+
 /* ---------- 13. Copiar para o RIS ---------- */
 {
   const S = boot(); S.prof('siscan'); S.run(RECIPE['Micro DIR']); S.click('#copyBtn');
